@@ -56,6 +56,7 @@ function loadApp({ fetchImpl = async () => { throw new Error('offline'); } } = {
       return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
     },
     search: query => vm.runInContext(`executeLivePriceSearch(${JSON.stringify(query)})`, context),
+    showEstimate: text => vm.runInContext(`showEstimateFor(${JSON.stringify(text)})`, context),
   };
 }
 

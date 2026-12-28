@@ -46,7 +46,7 @@ test('every catalog item is found by its own name', async () => {
 test('butter estimates are used for butter', async () => {
   const app = loadApp();
   await app.search('Amul Butter 500g');
-  assert.equal(app.element('voice-matched-title').textContent, '🧈 Amul Butter 500g (500 g)');
+  assert.equal(app.element('voice-matched-title').textContent, 'Amul Butter 500g (500 g)');
 });
 
 for (const query of ['pineapple', 'buttermilk', 'butter chicken']) {

@@ -13,16 +13,18 @@ const html = (app, id) => app.element(id).children.map(c => c.innerHTML).join(''
 test('markup in a product name is shown as text in the basket and catalog', async () => {
   const app = await appWithBasketItem('<img src=x onerror=boom()>');
   for (const id of ['basket-items-list', 'catalog-cards-grid']) {
-    assert.ok(!html(app, id).includes('<img'), id);
-    assert.ok(html(app, id).includes('&lt;img'), id);
+    assert.ok(!html(app, id).includes('<img src=x'), id);
+    assert.ok(html(app, id).includes('&lt;img src=x'), id);
   }
 });
 
-test('markup in a product name is shown as text in the split details', async () => {
+test('markup in a product name is shown as text when the basket is split over two stores', async () => {
   const app = await appWithBasketItem('<img src=x onerror=boom()>');
-  app.run('renderSplitDetails(computeSmartSplitArbitrage())');
-  assert.ok(app.element('split-modal-content').innerHTML.includes('&lt;img'));
-  assert.ok(!app.element('split-modal-content').innerHTML.includes('<img'));
+  app.element('basket-items-list').children.length = 0;
+  app.run('chooseTwoStores(true)');
+  assert.equal(app.element('basket-items-list').children.length, 2);
+  assert.ok(html(app, 'basket-items-list').includes('&lt;img src=x'));
+  assert.ok(!html(app, 'basket-items-list').includes('<img src=x'));
 });
 
 test('a product name is never placed inside inline script', async () => {

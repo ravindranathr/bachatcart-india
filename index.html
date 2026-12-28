@@ -1,816 +1,486 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BachatCart India - Grocery & Quick-Commerce Price Arbitrage</title>
-  <meta name="description" content="India's smart quick-commerce price arbitrage engine. Compare Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN, and First Club with AI Voice Search and Combinatorial Split Savings.">
-  
-  <!-- Google Fonts -->
+  <title>BachatCart India - Compare grocery prices across 8 stores</title>
+  <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and First Club.">
+  <meta name="theme-color" content="#8E1B4B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M4 7a3 3 0 0 1 3-3h11.5a3 3 0 0 1 2.1.9l9.500 9.500a3 3 0 0 1 0 4.200L18.600 30.100a3 3 0 0 1-4.200 0L4.900 20.600A3 3 0 0 1 4 18.500Z' fill='%238E1B4B'/%3E%3Ccircle cx='10.500' cy='10.500' r='2.400' fill='%23fff'/%3E%3C/svg%3E">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            }
-          },
-          animation: {
-            'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'bounce-subtle': 'bounce 2s infinite',
-          }
-        }
-      }
-    }
-  </script>
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 
   <style>
-    /* Custom scrollbar for dark modern aesthetics */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    :root {
+      --beet: #8E1B4B;        /* brand and actions; no store uses it */
+      --beet-deep: #7A1540;
+      --beet-line: #D98DAE;
+      --beet-tint: #FBEAF1;
+      --green: #0A6B45;       /* savings only */
+      --green-tint: #E6F4EC;
+      --ink: #1F1A24;
+      --ink-soft: #4A4652;
+      --ink-quiet: #5A5F6B;
+      --line: #DDDFE5;
+      --tile: #F3F3F6;
+      --panel: #F4F2F6;
+      --gutter: clamp(16px, 3vw, 40px);
     }
-    ::-webkit-scrollbar-track {
-      background: #090d16;
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 400 16px/1.35 'Anek Latin', 'Segoe UI', system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    h1, h2 { line-height: 1.15; font-weight: 700; font-stretch: 88%; }
+    h2 { font-size: 24px; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #F2B632; outline-offset: 2px; }
+    ::placeholder { color: var(--ink-quiet); opacity: 1; }
+
+    .wrap { max-width: 1360px; margin: 0 auto; padding-inline: var(--gutter); }
+    .quiet { font-size: 15px; color: var(--ink-quiet); }
+    .phone-only { display: none; }
+
+    .btn {
+      min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px;
+      background: var(--beet); color: #fff; font-weight: 700;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    .btn:hover { background: var(--beet-deep); }
+    .btn-plain { background: var(--panel); color: var(--ink); font-weight: 600; }
+    .btn-plain:hover { background: #E8E4EC; }
+    .btn-line { border: 1.5px solid var(--beet); background: #fff; color: var(--beet); font-weight: 600; }
+    .btn-line:hover { background: var(--beet-tint); }
+    .link {
+      padding: 6px 0; border: 0; background: none; color: var(--beet);
+      font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
     }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(51, 65, 85, 0.4);
+
+    /* Header */
+    .top { position: sticky; top: 0; z-index: 10; background: var(--beet); color: #fff; }
+    .top-row { display: flex; align-items: center; gap: 12px 28px; padding-block: 14px; }
+    .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 27px; line-height: 1; font-weight: 800; font-stretch: 88%; }
+    .place { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.25; }
+    .place-lead { display: block; color: #F6D7E3; }
+    .place b { font-weight: 600; }
+    .place input {
+      width: 84px; height: 44px; padding: 0 8px; border: 1.5px solid var(--beet-line); border-radius: 8px;
+      background: var(--beet-deep); font-size: 16px; font-weight: 600; text-align: center;
     }
-    .glass-highlight {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+    .search {
+      position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 48px;
+      padding: 0 4px 0 14px; border-radius: 10px; background: #fff; color: var(--ink); overflow: hidden;
     }
-    .glass-jugaad {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+    .search svg { flex: none; }
+    .search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; font-size: 17px; outline: 0; }
+    .search:has(input:focus-visible) { outline: 3px solid #F2B632; outline-offset: 2px; }
+    .search input::-webkit-search-cancel-button { cursor: pointer; }
+    .search button {
+      width: 44px; height: 40px; border: 0; border-radius: 8px; background: var(--beet-tint); color: var(--beet);
+      display: grid; place-items: center;
     }
-    .wave-bar {
-      transition: height 0.15s ease-in-out;
+    .search.is-listening input { visibility: hidden; }
+    .search.is-listening button { background: var(--beet); color: #fff; }
+    #voice-status { position: absolute; left: 44px; font-size: 17px; }
+    #voice-timer-bar { position: absolute; left: 0; bottom: 0; width: 0; height: 4px; background: var(--beet-line); transition: width 1s linear; }
+    .top .open-paste { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--beet-line); border-radius: 10px; background: none; color: #fff; font-weight: 600; white-space: nowrap; }
+    .top .open-paste:hover { background: var(--beet-deep); }
+
+    /* Page layout */
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr;
+      gap: 48px 36px; padding-block: 28px 56px;
+    }
+    .shop { grid-area: 1 / 1; }
+    .basket-view { display: contents; }
+    .stores { grid-area: 2 / 1; min-width: 0; }
+    .basket { grid-area: 1 / 2 / span 2; align-self: start; position: sticky; top: var(--basket-top, 92px); }
+
+    .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+    h1 { font-size: 32px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px; }
+    .tab {
+      display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border: 1.5px solid #D8DAE0;
+      border-radius: 10px; background: #fff; font-weight: 600; white-space: nowrap;
+    }
+    .tab img { width: 34px; height: 34px; }
+    .tab:hover { border-color: var(--beet-line); }
+    .tab[aria-pressed="true"] { border-color: var(--beet); background: var(--beet-tint); color: var(--beet); }
+    #search-message { margin-bottom: 20px; font-size: 17px; }
+
+    /* Products */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(160px, 21%), 1fr)); gap: 32px 24px; }
+    .product { display: flex; flex-direction: column; min-width: 0; }
+    .tile { position: relative; height: 192px; padding-bottom: 4px; border-radius: 14px; background: var(--tile); display: grid; place-items: center; }
+    .tile img { width: 136px; height: 136px; filter: drop-shadow(0 5px 5px rgba(31, 26, 36, .18)); }
+    .glyph { display: grid; place-items: center; font-size: 72px; line-height: 1; }
+    .saving {
+      position: absolute; left: 0; top: 0; padding: 4px 11px 3px; border-radius: 14px 0 10px 0;
+      background: var(--green); color: #fff; font-size: 13px; font-weight: 600;
+    }
+    .tile-action { position: absolute; right: 8px; bottom: -14px; }
+    .tile-action .btn-line { min-height: 44px; font-weight: 700; }
+    .stepper { display: flex; align-items: center; border-radius: 10px; background: var(--beet); color: #fff; font-weight: 700; }
+    .stepper button { width: 38px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; font-size: 20px; }
+    .stepper span { min-width: 18px; text-align: center; }
+    .product h3 { margin-top: 22px; font-size: 16px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+    .unit { font-size: 14px; color: var(--ink-quiet); }
+    .offer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; margin-top: auto; padding-top: 6px; font-size: 14px; color: var(--ink-soft); }
+    .offer b { font-size: 25px; line-height: 1.15; font-weight: 700; font-stretch: 85%; color: var(--ink); }
+    .product .link { align-self: flex-start; font-size: 14px; }
+
+    /* Store badge */
+    .mark { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+
+    /* Basket */
+    .basket { padding: 20px; border-radius: 18px; background: var(--panel); }
+    .basket-head { display: flex; align-items: baseline; gap: 10px; }
+    .basket-head span { flex: 1; font-size: 15px; color: var(--ink-soft); }
+    #basket-empty { margin-top: 18px; color: var(--ink-soft); }
+    .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: #E4E0E8; }
+    .choice button { padding: 8px 6px; border: 1.5px solid transparent; border-radius: 9px; background: none; color: var(--ink-soft); font-size: 14px; line-height: 1.2; font-weight: 600; }
+    .choice b { display: block; font-size: 19px; font-weight: 700; font-stretch: 88%; }
+    .choice button[aria-pressed="true"] { border-color: var(--beet); background: #fff; color: var(--beet); }
+    #plan-note { margin-top: 8px; font-size: 14px; color: var(--ink-soft); }
+    .order { margin-top: 14px; padding: 14px; border-radius: 12px; background: #fff; }
+    .order-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #E7E8ED; line-height: 1.2; }
+    .order-head .mark { width: 34px; height: 34px; }
+    .order-head h3 { font-size: 18px; font-weight: 700; }
+    .line { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #E7E8ED; }
+    .line img, .line .glyph { flex: none; width: 42px; height: 42px; border-radius: 8px; background: var(--tile); font-size: 24px; }
+    .line-name { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
+    .line-name .unit { margin-top: 2px; font-weight: 400; }
+    .line .stepper { flex: none; border: 1px solid #C9CBD3; border-radius: 8px; background: none; color: var(--ink); font-size: 15px; }
+    .line .stepper button { width: 28px; height: 36px; color: var(--beet); font-size: 18px; }
+    .line .stepper span { min-width: 16px; }
+    .cost { flex: none; width: 48px; text-align: right; font-weight: 600; }
+    .bill { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 10px; font-size: 15px; color: var(--ink-soft); }
+    .bill span:nth-child(even) { text-align: right; }
+    .bill .hint { grid-column: 1 / -1; font-size: 14px; color: var(--ink-quiet); }
+    .open-store {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; margin-top: 12px;
+      padding: 0 16px; border-radius: 10px; background: var(--beet); color: #fff; font-size: 17px; font-weight: 700; text-decoration: none;
+    }
+    .open-store:hover { background: var(--beet-deep); }
+    .pay { display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px; font-size: 18px; font-weight: 600; }
+    .pay b { font-size: 32px; line-height: 1; font-weight: 800; font-stretch: 82%; }
+    #basket-savings { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #D9EFE3; color: #075236; font-size: 15px; font-weight: 600; }
+    .small-print { margin-top: 12px; font-size: 14px; color: var(--ink-soft); }
+
+    /* Stores table */
+    .stores > .quiet { margin: 4px 0 16px; }
+    .stores table { width: 100%; border: 1px solid var(--line); border-radius: 12px; border-spacing: 0; overflow: hidden; }
+    .stores th, .stores td { padding: 8px 12px; text-align: right; font-weight: 400; }
+    .stores tr > :first-child { padding-left: 16px; text-align: left; }
+    .stores tr > :last-child { padding-right: 16px; }
+    .stores thead th { padding-block: 11px; background: #F4F5F8; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+    .stores tbody > tr > * { border-top: 1px solid #E7E8ED; }
+    .stores label { display: flex; align-items: center; gap: 12px; min-height: 44px; line-height: 1.2; cursor: pointer; }
+    .stores input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--beet); }
+    .stores label b { display: block; font-weight: 600; }
+    .stores small { display: block; font-size: 14px; line-height: 1.2; color: var(--ink-quiet); }
+    .total { font-size: 18px; line-height: 1.2; font-weight: 700; font-stretch: 88%; }
+    .total.none { color: var(--ink-quiet); font-size: 16px; font-weight: 600; font-stretch: 100%; }
+    .cheapest > * { background: var(--green-tint); }
+    .stores .cheapest td:last-child small, .offers .cheapest small { color: var(--green); font-weight: 600; }
+
+    /* Dialogs */
+    dialog { width: calc(100% - 32px); max-width: 520px; max-height: calc(100% - 48px); padding: 0; border: 0; border-radius: 18px; color: inherit; }
+    dialog::backdrop { background: rgba(31, 26, 36, .55); }
+    .dialog-body { padding: 20px; }
+    .dialog-head { display: flex; align-items: center; gap: 14px; }
+    .dialog-head > div:nth-child(2) { flex: 1; min-width: 0; }
+    .dialog-head h2 { font-size: 22px; overflow-wrap: anywhere; }
+    #compare-picture img, #compare-picture .glyph { display: grid; width: 76px; height: 76px; border-radius: 12px; background: var(--tile); font-size: 44px; }
+    .close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--panel); display: grid; place-items: center; }
+    #voice-spoken-verdict { margin-top: 12px; }
+    .offers { margin-top: 10px; }
+    .offers li { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 10px; border-radius: 10px; line-height: 1.2; }
+    .offers .cheapest { background: var(--green-tint); }
+    .offers .cheapest > * { background-color: transparent; }
+    .offers li > div { flex: 1; min-width: 0; font-weight: 600; }
+    .offers small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-quiet); }
+    .offers b { font-size: 20px; font-weight: 700; font-stretch: 88%; }
+    .offers a { padding: 12px 0; color: var(--beet); font-size: 15px; font-weight: 600; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .dialog-actions .btn:last-child { flex: 1; }
+    textarea { width: 100%; margin-top: 12px; padding: 12px; border: 1.5px solid #A9ACB8; border-radius: 10px; font-size: 17px; resize: vertical; }
+
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap { padding-block: 20px; font-size: 14px; line-height: 1.5; color: var(--ink-quiet); }
+    footer a { color: inherit; }
+    summary { padding: 8px 0; cursor: pointer; }
+
+    /* Phones and small tablets: the basket becomes its own screen */
+    @media (max-width: 959px) {
+      .phone-only { display: revert; }
+      .top .open-paste { display: none; }
+      .top-row { flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+      .logo { gap: 8px; font-size: 23px; }
+      .logo svg { width: 30px; height: 30px; }
+      .place { gap: 8px; font-size: 14px; text-align: right; }
+      .place-lead { display: none; }
+      .place b { display: block; max-width: 110px; font-weight: 400; }
+      .place input { width: 72px; }
+      .search { flex: 1 0 100%; }
+
+      .layout { display: block; padding-block: 14px 112px; }
+      h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .intro { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 12px; }
+      .intro .quiet { flex: 1; font-size: 14px; line-height: 1.25; }
+      .intro .btn-line { flex: none; min-height: 44px; padding: 0 14px; font-size: 15px; }
+      .shop { display: flex; flex-direction: column; }
+      .tabs { order: -1; flex-wrap: nowrap; gap: 8px; margin: 0 calc(-1 * var(--gutter)) 10px; padding: 3px var(--gutter); overflow-x: auto; }
+      .tab { flex: none; height: 44px; padding: 0 13px; font-size: 15px; gap: 6px; }
+      .tab img { width: 28px; height: 28px; }
+      .intro { margin-bottom: 14px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr)); gap: 22px 14px; }
+      .tile { height: 166px; }
+      .tile img { width: 116px; height: 116px; }
+      .stepper button { width: 44px; }
+      .stepper span { min-width: 14px; }
+      .product h3 { margin-top: 20px; font-size: 15px; }
+      .offer b { flex-basis: 100%; }
+      .product .link { min-height: 40px; }
+
+      .basket-bar {
+        position: fixed; inset: auto 0 0; z-index: 9; padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line); background: #fff;
+      }
+      .basket-bar a {
+        display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 16px; border-radius: 12px;
+        background: var(--beet); color: #fff; font-weight: 700; line-height: 1.2; text-decoration: none;
+      }
+      .basket-bar b { display: block; font-size: 17px; }
+      .basket-bar small { font-size: 14px; font-weight: 400; color: #F6D7E3; }
+
+      .basket-view { display: none; }
+      .basket-open { overflow: hidden; }
+      .basket-open .basket-view { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 20; background: #fff; overflow-y: auto; }
+      .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 8px 16px 8px 6px; background: #fff; }
+      .sheet-head a { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
+      .sheet-head h2 { flex: 1; font-size: 19px; font-stretch: 100%; }
+      .basket, .stores { width: 100%; max-width: 640px; margin-inline: auto; padding-inline: 16px; }
+      .basket { position: static; align-self: auto; padding-block: 0; border-radius: 0; background: none; }
+      .basket-head { justify-content: flex-end; }
+      .basket-head h2, .basket-head span { display: none; }
+      .choice { margin-top: 4px; }
+      .order { padding: 0; }
+      .order .open-store { display: none; }
+      .line .stepper button { width: 40px; height: 44px; }
+      .stores { flex: 1; padding-block: 26px 20px; }
+      .stores h2 { font-size: 19px; font-stretch: 100%; }
+      .stores .detail { display: none; }
+      .sheet-foot { position: sticky; bottom: 0; display: block; padding: 2px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
+      .sheet-foot .open-store { max-width: 608px; min-height: 54px; margin: 8px auto 0; border-radius: 12px; }
+
+      dialog { width: 100%; max-width: 640px; max-height: 92%; margin-bottom: 0; border-radius: 20px 20px 0 0; }
+      .dialog-body { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 345px) {
+      .top-row { column-gap: 6px; }
+      .logo { gap: 6px; font-size: 20px; }
+      .place b { max-width: 70px; font-size: 13px; }
+      .product .btn-line { padding: 0 16px; }
+      .tile-action .stepper button { width: 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #voice-timer-bar { transition: none; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
+<body>
 
-  <!-- Ambient Glow Background -->
-  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-    <div class="absolute -top-40 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
-    <div class="absolute top-1/3 -right-20 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl"></div>
-    <div class="absolute -bottom-20 left-1/3 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="logo" href="./">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 7a3 3 0 0 1 3-3h11.500a3 3 0 0 1 2.100.9l9.500 9.500a3 3 0 0 1 0 4.200L18.600 30.100a3 3 0 0 1-4.200 0L4.900 20.600A3 3 0 0 1 4 18.500Z" fill="#fff"/><circle cx="10.500" cy="10.500" r="2.400" fill="#8E1B4B"/><path d="M13.500 19.500l3.300 3.300 6.200-6.800" fill="none" stroke="#0A6B45" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>BachatCart</span>
+      </a>
+
+      <div class="place">
+        <div><span class="place-lead">Deliver to</span><b id="pincode-location-badge">Bengaluru, Karnataka</b></div>
+        <input id="pincode-input" type="text" inputmode="numeric" maxlength="6" value="560034" autocomplete="postal-code" aria-label="PIN code">
+      </div>
+
+      <form class="search" id="search-form" role="search">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#5A5F6B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>
+        <input id="live-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search onion, milk, atta" aria-label="Search groceries">
+        <span id="voice-status" role="status"></span>
+        <button id="start-voice-btn" type="button" aria-label="Search by voice" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9.500a6 6 0 0 0 12 0M10 15.500V18"/></svg>
+        </button>
+        <div id="voice-timer-bar"></div>
+      </form>
+
+      <button class="open-paste" type="button">Paste a list</button>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="shop" aria-label="Products">
+      <div class="intro">
+        <h1>Buy your groceries where they cost least</h1>
+        <p class="quiet">Prices are estimates. Check the store before you order.</p>
+        <button class="open-paste btn btn-line phone-only" type="button">Paste a list</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab" type="button" data-cat="all" aria-pressed="true">All</button>
+        <button class="tab" type="button" data-cat="produce" aria-pressed="false"><img src="images/products/tomato.webp" alt="">Fruit and vegetables</button>
+        <button class="tab" type="button" data-cat="dairy" aria-pressed="false"><img src="images/products/nandini.webp" alt="">Dairy and eggs</button>
+        <button class="tab" type="button" data-cat="staples" aria-pressed="false"><img src="images/products/atta.webp" alt="">Staples</button>
+      </div>
+
+      <p id="search-message" role="status" hidden></p>
+      <div id="catalog-cards-grid" class="grid"></div>
+    </section>
+
+    <!-- On phones this whole block is a separate screen, opened by the #basket link -->
+    <div class="basket-view">
+      <div class="sheet-head phone-only">
+        <a id="close-basket-link" href="#shop" aria-label="Back to the shop"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 4L6.500 11l7 7"/></svg></a>
+        <h2>Basket</h2>
+        <span id="sheet-item-count" class="quiet"></span>
+      </div>
+
+      <aside class="basket" aria-label="Basket">
+        <div class="basket-head">
+          <h2>Basket</h2>
+          <span id="basket-item-count"></span>
+          <button id="clear-basket-btn" class="link" type="button">Empty it</button>
+        </div>
+        <p id="basket-empty" hidden>Your basket is empty. Add products to see which store is cheapest.</p>
+
+        <div id="basket-plan">
+          <div class="choice">
+            <button id="plan-one-btn" type="button" aria-pressed="true">One store <b id="plan-one-total"></b></button>
+            <button id="plan-two-btn" type="button" aria-pressed="false">Two stores <b id="plan-two-total"></b></button>
+          </div>
+          <p id="plan-note"></p>
+          <div id="basket-items-list"></div>
+          <div id="basket-pay" class="pay"><span>You pay about</span><b id="basket-total-cost"></b></div>
+          <p id="basket-savings"></p>
+          <p id="basket-placeholder-note" class="small-print" hidden>Some of these prices are placeholders, so treat the total as a rough guide.</p>
+          <p class="small-print">BachatCart only compares prices. You order and pay in the store's own app.</p>
+        </div>
+      </aside>
+
+      <section class="stores">
+        <h2 id="stores-title">What this basket costs at each store</h2>
+        <p class="quiet">Untick a store you don't use and BachatCart leaves it out everywhere.</p>
+        <table>
+          <thead id="stores-columns">
+            <tr><th scope="col">Store</th><th scope="col" class="detail">Items</th><th scope="col" class="detail">Delivery</th><th scope="col" class="detail">Other fees</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody id="store-rankings-list"></tbody>
+        </table>
+      </section>
+
+      <div id="basket-open-links" class="sheet-foot phone-only"></div>
+    </div>
+  </main>
+
+  <div class="basket-bar phone-only">
+    <a href="#basket"><span><b id="basket-bar-total"></b><small id="basket-bar-count"></small></span><span>View basket</span></a>
   </div>
 
-  <div class="relative z-10 flex flex-col min-h-screen">
-    
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        
-        <!-- Logo & Branding -->
-        <div class="flex items-center space-x-3">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20 flex items-center justify-center">
-            <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <i data-lucide="shopping-bag" class="w-6 h-6 text-emerald-400"></i>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <span class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-white bg-clip-text text-transparent">
-                BachatCart
-              </span>
-              <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 tracking-wide uppercase">
-                India 🇮🇳
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 hidden sm:block">Quick-Commerce & Hyperlocal Grocery Arbitrage</p>
-          </div>
-        </div>
+  <footer>
+    <div class="wrap">
+      <div>BachatCart India, 2026</div>
+      <details>
+        <summary>Photo credits</summary>
+        Packs: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+        Onion: <a href="https://commons.wikimedia.org/wiki/File:Red_Onion_on_White.JPG" target="_blank" rel="noopener">Colin</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+        Coconut: <a href="https://commons.wikimedia.org/wiki/File:Coconut_Drink,_Pangandaran.JPG" target="_blank" rel="noopener">Crisco 1492</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+        Eggs: <a href="https://commons.wikimedia.org/wiki/File:White_eggs_crate.jpg" target="_blank" rel="noopener">Ravi Dwivedi</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+        Tomatoes and potatoes: rawpixel, CC0.
+        Backgrounds removed and brightness adjusted. <a href="images/CREDITS.md">Full list</a>.
+      </details>
+    </div>
+  </footer>
 
-        <!-- Voice & Audio Control Center -->
-        <div class="flex items-center space-x-2 sm:space-x-3">
-          
-          <!-- Sound Toggle -->
-          <button id="toggle-audio-btn" class="flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700/80 hover:bg-slate-800 text-slate-300 hover:text-white transition-all shadow-sm" title="Toggle Spoken Voice Verdicts">
-            <i id="audio-icon" data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
-            <span id="audio-label" class="hidden md:inline">Voice: On</span>
-          </button>
-
-          <!-- Ask AI Voice Button with 5s Countdown Timer -->
-          <button id="start-voice-btn" class="relative group flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:brightness-110 shadow-lg shadow-emerald-500/25 transition-all active:scale-95 overflow-hidden" title="Ask AI Voice (5 seconds listening window)">
-            <span id="voice-ping" class="hidden absolute -top-1 -right-1 flex h-3 w-3 z-20">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-            </span>
-            <!-- 5-Second Animated Progress Bar -->
-            <div id="voice-timer-bar" class="absolute bottom-0 left-0 h-1 bg-red-500 w-0 transition-all duration-1000 ease-linear z-10"></div>
-            <i id="mic-icon" data-lucide="mic" class="w-4 h-4 z-10"></i>
-            <span id="voice-btn-text" class="z-10">Ask AI Voice (5s)</span>
-          </button>
+  <!-- One product at every store. Voice searches are answered here too. -->
+  <dialog id="compare-dialog" aria-labelledby="voice-matched-title">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <div id="compare-picture"></div>
+        <div>
+          <h2 id="voice-matched-title"></h2>
+          <p id="live-scan-status-badge" class="quiet"></p>
         </div>
+        <button class="close" type="button" aria-label="Close" data-close><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
       </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-      <!-- PIN Code & Delivery Location Search Bar -->
-      <section class="glass-card rounded-2xl p-4 shadow-xl border border-slate-800 bg-slate-900/80">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          
-          <!-- Location Status & City Badge -->
-          <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400 animate-bounce-subtle"></i>
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">PIN Code Delivery Zone:</span>
-                <span id="pincode-location-badge" class="text-xs font-bold text-white px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700">
-                  Bengaluru (Koramangala / HSR) - 560034
-                </span>
-                <span id="pincode-in-stock-badge" class="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40">
-                  🟢 In-Stock Only Mode Active
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">
-                Estimated store coverage: <span id="pincode-stock-summary" class="text-emerald-400 font-semibold">8 of 8 platforms in stock</span> (Out-of-stock / unserviceable stores are automatically hidden)
-              </p>
-            </div>
-          </div>
-
-          <!-- PIN Code Input & Set Location CTA -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div class="flex items-center bg-slate-950 rounded-xl border border-slate-700/80 p-1 focus-within:border-emerald-500 shadow-inner">
-              <span class="pl-2.5 text-xs text-slate-500 font-mono font-bold">PIN:</span>
-              <input 
-                id="pincode-input" 
-                type="text" 
-                maxlength="6"
-                value="560034"
-                placeholder="6-digit PIN"
-                class="w-24 sm:w-28 px-2 py-1.5 bg-transparent text-xs font-mono font-black text-emerald-400 placeholder-slate-600 focus:outline-none tracking-widest text-center"
-              />
-              <button id="apply-pincode-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:scale-95 transition-all shadow-sm flex items-center gap-1">
-                <span>Set PIN</span>
-              </button>
-            </div>
-
-            <!-- Quick Metro Chips -->
-            <div class="flex items-center space-x-1 overflow-x-auto text-[11px] py-0.5">
-              <button class="pincode-quick-chip px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all whitespace-nowrap" data-pin="560034" title="Bengaluru Koramangala">
-                BLR 560034
-              </button>
-              <button class="pincode-quick-chip px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all whitespace-nowrap" data-pin="110001" title="New Delhi Connaught Place">
-                DEL 110001
-              </button>
-              <button class="pincode-quick-chip px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all whitespace-nowrap" data-pin="400050" title="Mumbai Bandra West">
-                BOM 400050
-              </button>
-              <button class="pincode-quick-chip px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all whitespace-nowrap" data-pin="600017" title="Chennai T. Nagar">
-                MAA 600017
-              </button>
-              <button class="pincode-quick-chip px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all whitespace-nowrap" data-pin="641001" title="Coimbatore Town Hall">
-                CJB 641001
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- Universal Search & Add by Typing Section -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 shadow-2xl border border-emerald-500/30 bg-gradient-to-r from-slate-900 via-slate-900/90 to-emerald-950/20">
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <label for="live-search-input" class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Multi-Store Price Estimates (Instant As-You-Type)
-            </label>
-            <span class="text-[11px] text-emerald-400 font-medium hidden sm:inline">Estimates only. Check the store before ordering</span>
-          </div>
-
-          <div class="relative flex items-center">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
-              <i data-lucide="search" class="w-5 h-5"></i>
-            </div>
-            <input 
-              id="live-search-input" 
-              type="text" 
-              placeholder="Type any grocery item (e.g. Amul Butter 500g, Fresh Paneer 200g, Maggi, Cow Ghee 1L, Apples 1kg)..." 
-              class="w-full pl-11 pr-32 sm:pr-40 py-3.5 bg-slate-950/90 border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-medium shadow-inner"
-            />
-            <div class="absolute inset-y-0 right-1.5 flex items-center space-x-1">
-              <div id="search-spinner" class="hidden pr-2">
-                <span class="w-3.5 h-3.5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block"></span>
-              </div>
-              <button id="live-search-btn" class="px-3.5 sm:px-5 py-2.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:brightness-110 active:scale-95 transition-all flex items-center space-x-1.5 shadow-md">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-slate-950"></i>
-                <span class="hidden sm:inline">Estimate</span>
-                <span>Prices</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick Trending / Quick-Search Chips -->
-          <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-slate-400 font-medium flex items-center gap-1 text-[11px]">
-              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-amber-400"></i> Trending:
-            </span>
-            <button class="type-preset-chip px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition-all text-[11px]" data-item="Amul Butter 500g">
-              🧈 Amul Butter 500g
-            </button>
-            <button class="type-preset-chip px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition-all text-[11px]" data-item="Fresh Paneer 200g">
-              🧀 Fresh Paneer 200g
-            </button>
-            <button class="type-preset-chip px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition-all text-[11px]" data-item="Maggi Pack of 12">
-              🍜 Maggi Pack of 12
-            </button>
-            <button class="type-preset-chip px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition-all text-[11px]" data-item="Pure Cow Ghee 1L">
-              🫙 Cow Ghee 1L
-            </button>
-            <button class="type-preset-chip px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition-all text-[11px]" data-item="Robusta Bananas 1kg">
-              🍌 Bananas 1kg
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Multi-Store Price Spotlight Banner (Directly below search bar) -->
-      <section id="voice-spotlight-banner" class="glass-highlight rounded-2xl p-5 shadow-2xl relative overflow-hidden transition-all duration-300 border-2 border-emerald-500/40">
-        <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
-          <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-              <i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i>
-            </div>
-            <div>
-              <div class="flex items-center space-x-2">
-                <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">Estimated Price Comparison</span>
-                <span id="voice-query-badge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                  "Amul Butter 500g"
-                </span>
-                <span id="live-scan-status-badge" class="text-[10px] px-2 py-0.5 rounded font-mono bg-emerald-950 text-emerald-300 border border-emerald-500/30">
-                  🟡 Estimating...
-                </span>
-              </div>
-              <h2 id="voice-matched-title" class="text-base sm:text-lg font-bold text-white mt-0.5">
-                🧈 Amul Butter (500 g)
-              </h2>
-            </div>
-          </div>
-
-          <div class="flex items-center space-x-2 self-stretch md:self-auto">
-            <button id="voice-add-to-basket-btn" class="flex-1 md:flex-none flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-all shadow-md active:scale-95">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>Add to Basket & Arbitrage</span>
-            </button>
-            <button id="close-voice-banner-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="Close">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Spoken Verdict & Audio Controls -->
-        <div class="mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-4">
-          <div class="flex items-center space-x-3">
-            <i data-lucide="bot" class="w-5 h-5 text-emerald-400 flex-shrink-0"></i>
-            <p id="voice-spoken-verdict" class="text-sm font-medium text-slate-200">
-              Comparing estimated prices across 8 stores...
-            </p>
-          </div>
-          <button id="replay-voice-btn" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5 transition-all">
-            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-            <span>Speak</span>
-          </button>
-        </div>
-
-        <!-- Estimated Price Comparison Across Stores Grid with Direct Store Links -->
-        <div class="mt-4">
-          <div class="flex items-center justify-between mb-2">
-            <div class="text-xs font-semibold text-slate-400">Estimated Prices by Store:</div>
-            <span class="text-[10px] text-slate-500">Open a store's link to see its actual price</span>
-          </div>
-          <div id="voice-store-prices-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-            <!-- Dynamically populated with estimated prices & links -->
-          </div>
-        </div>
-      </section>
-
-      <!-- Store Serviceability Bar -->
-      <section class="glass-card rounded-2xl p-4 shadow-xl">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
-          <div class="flex items-center space-x-2">
-            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
-            <span class="text-xs sm:text-sm font-semibold text-slate-300">Serviceable Platforms in Your PIN Code:</span>
-            <span id="serviceable-count" class="text-xs px-2 py-0.5 rounded-md font-bold bg-slate-800 text-emerald-400 border border-slate-700">
-              8 of 8 Active
-            </span>
-          </div>
-          <div class="flex items-center space-x-2 text-xs text-slate-400">
-            <button id="select-all-stores-btn" class="hover:text-emerald-400 transition-colors underline">Select All</button>
-            <span>•</span>
-            <button id="clear-stores-btn" class="hover:text-rose-400 transition-colors underline">Quick Deselect</button>
-          </div>
-        </div>
-
-        <!-- 8 Store Badges -->
-        <div id="store-toggles-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-          <!-- Rendered dynamically -->
-        </div>
-      </section>
-
-      <!-- Simulated Voice Query Chips (Quick Test Bar) -->
-      <section class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-slate-400 font-medium flex items-center gap-1">
-          <i data-lucide="mic-vocal" class="w-3.5 h-3.5 text-emerald-400"></i> Try Voice Prompts:
-        </span>
-        <button class="voice-preset-chip px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all" data-query="How much is 1kg onion?">
-          🧅 "How much is 1kg onion?"
-        </button>
-        <button class="voice-preset-chip px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all" data-query="Cheapest Nandini milk 1L">
-          🥛 "Cheapest Nandini milk 1L"
-        </button>
-        <button class="voice-preset-chip px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all" data-query="Best price for Basmati rice 5kg">
-          🌾 "Best price for Basmati rice"
-        </button>
-        <button class="voice-preset-chip px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all" data-query="How much is tender coconut?">
-          🥥 "How much is tender coconut?"
-        </button>
-        <button class="voice-preset-chip px-2.5 py-1 rounded-full bg-slate-900/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/40 transition-all" data-query="Eggs 12 pcs price">
-          🥚 "Eggs 12 pcs price"
-        </button>
-      </section>
-
-      <!-- Arbitrage Savings Recommendation Dashboard (2 Cards) -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        
-        <!-- Recommendation 1: Single-App Champion Card -->
-        <div class="glass-highlight rounded-2xl p-5 shadow-2xl relative overflow-hidden flex flex-col justify-between border-t-2 border-emerald-500">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center space-x-2">
-                <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-                  <i data-lucide="trophy" class="w-4 h-4"></i>
-                </span>
-                <div>
-                  <h3 class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">Single-App Champion</h3>
-                  <p class="text-xs text-slate-400">Cheapest single platform for entire cart (estimated)</p>
-                </div>
-              </div>
-              <span id="single-champion-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950">
-                RECOMMENDED
-              </span>
-            </div>
-
-            <!-- Champion Brand Banner -->
-            <div id="champion-store-banner" class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between mt-2">
-              <div class="flex items-center space-x-3">
-                <div id="champion-store-logo" class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shadow-md bg-emerald-600">
-                  KPN
-                </div>
-                <div>
-                  <div class="text-lg font-black text-white" id="champion-store-name">KPN Farm Fresh</div>
-                  <div class="text-xs text-slate-400" id="champion-store-sub">Farm-direct pricing</div>
-                </div>
-              </div>
-              <div class="text-right">
-                <div class="text-2xl font-black font-mono text-emerald-400" id="champion-total-cost">₹0</div>
-                <div class="text-xs text-emerald-300 font-semibold" id="champion-savings-vs-worst">Saves ₹0 vs worst</div>
-              </div>
-            </div>
-
-            <!-- Fee Breakdown -->
-            <div class="mt-4 grid grid-cols-4 gap-2 text-center text-xs">
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <div class="text-slate-400 text-[11px]">Items Total</div>
-                <div class="font-mono font-bold text-slate-200 mt-0.5" id="champion-items-subtotal">₹0</div>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <div class="text-slate-400 text-[11px]">Delivery</div>
-                <div class="font-mono font-bold text-slate-200 mt-0.5" id="champion-delivery-fee">₹0</div>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <div class="text-slate-400 text-[11px]">Handling</div>
-                <div class="font-mono font-bold text-slate-200 mt-0.5" id="champion-handling-fee">₹0</div>
-              </div>
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800">
-                <div class="text-slate-400 text-[11px]">Bag Fee</div>
-                <div class="font-mono font-bold text-slate-200 mt-0.5" id="champion-bag-fee">₹0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i> No split ordering hassle
-            </span>
-            <span id="champion-delivery-status" class="text-emerald-400 font-medium">Free delivery reached</span>
-          </div>
-        </div>
-
-        <!-- Recommendation 2: Smart Split Arbitrage Card (Bachat Jugaad) -->
-        <div class="glass-jugaad rounded-2xl p-5 shadow-2xl relative overflow-hidden flex flex-col justify-between border-t-2 border-amber-500">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center space-x-2">
-                <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-                  <i data-lucide="zap" class="w-4 h-4"></i>
-                </span>
-                <div>
-                  <div class="flex items-center space-x-2">
-                    <h3 class="text-xs uppercase font-extrabold tracking-wider text-amber-400">Smart Split Engine</h3>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-black bg-amber-500 text-slate-950 uppercase">Bachat Jugaad</span>
-                  </div>
-                  <p class="text-xs text-slate-400">Combinatorial 2-Store Arbitrage (Estimated, Net of Dual Fees)</p>
-                </div>
-              </div>
-              <span id="smart-split-badge" class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                EXTRA SAVINGS
-              </span>
-            </div>
-
-            <!-- Smart Split Stores Banner -->
-            <div id="smart-split-stores-banner" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                  <span id="split-store-1-tag" class="px-2 py-0.5 rounded font-bold text-xs bg-emerald-950 text-emerald-300 border border-emerald-500/30">Store 1</span>
-                  <span class="text-slate-500 font-black">+</span>
-                  <span id="split-store-2-tag" class="px-2 py-0.5 rounded font-bold text-xs bg-blue-950 text-blue-300 border border-blue-500/30">Store 2</span>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-black font-mono text-amber-400" id="split-net-total">₹0</div>
-                  <div class="text-xs text-amber-300 font-bold" id="split-net-savings">Extra ₹0 saved!</div>
-                </div>
-              </div>
-
-              <!-- Item Partition Visualization -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                  <div class="font-bold text-slate-300 flex items-center justify-between" id="split-store-1-header">
-                    <span>Store 1 Items</span>
-                    <span class="font-mono text-emerald-400">₹0</span>
-                  </div>
-                  <p id="split-store-1-items" class="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                    Loading produce & dairy...
-                  </p>
-                  <div id="split-store-1-fees" class="text-[10px] text-slate-500 mt-1">Fees: ₹0</div>
-                </div>
-
-                <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                  <div class="font-bold text-slate-300 flex items-center justify-between" id="split-store-2-header">
-                    <span>Store 2 Items</span>
-                    <span class="font-mono text-blue-400">₹0</span>
-                  </div>
-                  <p id="split-store-2-items" class="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                    Loading dry staples...
-                  </p>
-                  <div id="split-store-2-fees" class="text-[10px] text-slate-500 mt-1">Fees: ₹0</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span id="split-verdict-summary" class="flex items-center gap-1.5 text-amber-300">
-              <i data-lucide="sparkle" class="w-3.5 h-3.5"></i> Dual platform split beats single store!
-            </span>
-            <button id="view-split-details-btn" class="hover:text-white transition-colors underline font-medium">
-              View Partition
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Split Details Modal / Drawer -->
-      <div id="split-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="glass-card max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-slate-700 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
-              <h3 class="font-bold text-base text-white">Smart Split Jugaad Blueprint</h3>
-            </div>
-            <button id="close-split-modal" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <div id="split-modal-content" class="space-y-4 text-xs">
-            <!-- Populated via JS -->
-          </div>
-        </div>
+      <p id="voice-spoken-verdict"></p>
+      <ul id="voice-store-prices-grid" class="offers"></ul>
+      <div class="dialog-actions">
+        <button id="replay-voice-btn" class="btn btn-plain" type="button">Read aloud</button>
+        <button id="voice-add-to-basket-btn" class="btn" type="button">Add to basket</button>
       </div>
+    </div>
+  </dialog>
 
-      <!-- Main Workspace: Basket & Catalog on Left, Full Platform Comparison on Right -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Left Column: Basket & Item Controls (7 Cols) -->
-        <div class="lg:col-span-7 space-y-5">
-          
-          <!-- Shopping Basket Section -->
-          <div class="glass-card rounded-2xl p-5 shadow-xl">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-              <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                  <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-base font-bold text-white">Shopping Basket</h2>
-                  <span id="basket-item-count" class="text-xs text-slate-400">5 items selected</span>
-                </div>
-              </div>
-
-              <div class="flex items-center space-x-2">
-                <button id="toggle-importer-btn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700/80 hover:bg-slate-800 text-slate-300 hover:text-white transition-all">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i>
-                  <span>WhatsApp List</span>
-                </button>
-                <button id="clear-basket-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border border-rose-500/20 transition-all">
-                  Clear
-                </button>
-              </div>
-            </div>
-
-            <!-- WhatsApp / Notepad Bulk List Importer Collapsible -->
-            <div id="importer-drawer" class="hidden my-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                  <i data-lucide="clipboard-paste" class="w-4 h-4 text-emerald-400"></i>
-                  Paste WhatsApp or Notepad Shopping List
-                </span>
-                <span class="text-[10px] text-slate-500">Auto-detects items & quantities</span>
-              </div>
-              <textarea id="bulk-import-textarea" rows="3" class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg p-3 border border-slate-700 focus:outline-none focus:border-emerald-500 font-mono resize-none" placeholder="e.g.&#10;1kg onion&#10;2 tomato&#10;1 milk&#10;atta 5kg&#10;12 eggs"></textarea>
-              <div class="flex items-center justify-between">
-                <button id="load-sample-list-btn" class="text-[11px] text-slate-400 hover:text-emerald-400 underline">
-                  Load Typical Sunday Grocery Run
-                </button>
-                <button id="apply-bulk-import-btn" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-all">
-                  Parse & Update Basket
-                </button>
-              </div>
-            </div>
-
-            <!-- Active Basket Items List -->
-            <div id="basket-items-list" class="divide-y divide-slate-800/60 max-h-[380px] overflow-y-auto pr-1 my-2">
-              <!-- Dynamically populated basket rows -->
-            </div>
-
-            <!-- Quick Add Dropdown / Search -->
-            <div class="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row gap-2">
-              <select id="catalog-quick-add-select" class="flex-grow bg-slate-900 border border-slate-700 text-xs rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
-                <option value="">+ Add item from authentic Indian staples catalog...</option>
-              </select>
-              <button id="add-selected-item-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition-all">
-                Add Item
-              </button>
-            </div>
-          </div>
-
-          <!-- Catalog Quick Explorer -->
-          <div class="glass-card rounded-2xl p-5 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <h3 class="text-sm font-bold text-white">Full Indian Staples Catalog</h3>
-                <p class="text-xs text-slate-400">Click to instantly add or inspect baseline platform prices</p>
-              </div>
-              <!-- Category Tabs -->
-              <div class="flex items-center space-x-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
-                <button class="catalog-filter-btn px-3 py-1 rounded-lg font-semibold bg-emerald-500 text-slate-950" data-cat="all">All</button>
-                <button class="catalog-filter-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-cat="produce">Produce</button>
-                <button class="catalog-filter-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-cat="dairy">Dairy & Eggs</button>
-                <button class="catalog-filter-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-cat="staples">Staples</button>
-              </div>
-            </div>
-
-            <div id="catalog-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[440px] overflow-y-auto pr-1">
-              <!-- Catalog items rendered via JS -->
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Right Column: Store Cost Comparison List (5 Cols) -->
-        <div class="lg:col-span-5 space-y-5">
-          
-          <div class="glass-card rounded-2xl p-5 shadow-xl sticky top-24">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-              <div class="flex items-center space-x-2">
-                <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-400"></i>
-                <h2 class="text-base font-bold text-white">All Platform Rankings</h2>
-              </div>
-              <span class="text-xs text-slate-400">Sorted Lowest to Highest</span>
-            </div>
-
-            <!-- Fee Policy Summary Collapsible -->
-            <div class="my-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
-              <span>Estimated prices, delivery, handling & bag fees</span>
-              <button id="toggle-fee-rules-btn" class="text-emerald-400 hover:underline">View Rules</button>
-            </div>
-
-            <div id="fee-rules-modal" class="hidden mb-4 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1.5">
-              <div class="font-bold text-emerald-400 mb-1">Platform Fee Mechanics Modeled:</div>
-              <ul class="space-y-1 list-disc list-inside text-slate-400">
-                <li><strong class="text-slate-200">Blinkit:</strong> ₹25 del (free ≥₹249), ₹16 hand, ₹5 bag</li>
-                <li><strong class="text-slate-200">Zepto:</strong> ₹30 del (free ≥₹249), ₹10 hand, ₹5 bag</li>
-                <li><strong class="text-slate-200">Swiggy Instamart:</strong> ₹25 del (free ≥₹299), ₹6 hand, ₹9 bag</li>
-                <li><strong class="text-slate-200">Flipkart Minutes:</strong> ₹20 del (free ≥₹199), ₹7 hand, ₹5 bag</li>
-                <li><strong class="text-slate-200">BigBasket:</strong> ₹30 del (free ≥₹450), ₹0 hand, ₹6 bag</li>
-                <li><strong class="text-slate-200">Amazon Fresh:</strong> ₹35 del (free ≥₹499), ₹0 hand, ₹0 bag</li>
-                <li><strong class="text-slate-200">KPN Farm Fresh:</strong> ₹25 del (free ≥₹299), ₹0 hand, ₹4 bag</li>
-                <li><strong class="text-slate-200">First Club:</strong> ₹20 del (free ≥₹199), ₹0 hand, ₹0 bag</li>
-              </ul>
-            </div>
-
-            <!-- Platform Leaderboard Cards -->
-            <div id="store-rankings-list" class="space-y-2.5">
-              <!-- Dynamically populated store rankings -->
-            </div>
-
-            <!-- Arbitrage Math Insight Note -->
-            <div class="mt-4 p-3.5 rounded-xl bg-slate-900/40 border border-slate-800/60 text-xs text-slate-400 flex items-start space-x-2.5">
-              <i data-lucide="info" class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"></i>
-              <p>
-                Platform totals automatically recalculate delivery waivers when your basket crosses each store's minimum free delivery threshold.
-              </p>
-            </div>
-          </div>
-
-        </div>
-
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <div class="dialog-body">
+      <h2 id="paste-title">Paste a list</h2>
+      <label for="bulk-import-textarea">Copy it from WhatsApp or your notes, one item on each line. It replaces what's in your basket now.</label>
+      <textarea id="bulk-import-textarea" rows="6" placeholder="2 kg onion&#10;1 L milk&#10;12 eggs"></textarea>
+      <button id="load-sample-list-btn" class="link" type="button">Try a sample list</button>
+      <div class="dialog-actions">
+        <button class="btn btn-plain" type="button" data-close>Cancel</button>
+        <button id="apply-bulk-import-btn" class="btn" type="button">Use this list</button>
       </div>
+    </div>
+  </dialog>
 
-    </main>
-
-    <!-- Footer -->
-    <footer class="mt-12 border-t border-slate-800/80 bg-slate-950/60 py-6">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <div class="flex items-center space-x-2">
-          <span>BachatCart India © 2026</span>
-          <span>•</span>
-          <span>Hyperlocal Quick-Commerce Arbitrage</span>
-        </div>
-        <div class="flex items-center space-x-4">
-          <span class="text-slate-400">Powered by Web Speech API & Combinatorial Partitioning</span>
-        </div>
-      </div>
-    </footer>
-
-  </div>
-
-  <!-- Application Logic & Data Layer -->
   <script>
     // ==========================================
-    // 1. DATA LAYER & INDIAN PLATFORMS SPEC
+    // 1. STORES & PRODUCTS
     // ==========================================
     const STORES = {
       blinkit: {
-        id: 'blinkit',
-        name: 'Blinkit',
-        color: '#F8CB46',
-        textColor: '#000000',
-        bgClass: 'bg-amber-400',
-        tag: 'Blinkit',
-        badgeBorder: 'border-yellow-400/40',
-        deliveryFee: 25,
-        freeDeliveryAbove: 249,
-        handlingFee: 16,
-        bagFee: 5,
-        deliveryTime: '10-12 mins',
-        active: true
+        id: 'blinkit', name: 'Blinkit', mark: 'B', color: '#F8CB46', ink: '#1F1A24', homeUrl: 'https://blinkit.com',
+        deliveryFee: 25, freeDeliveryAbove: 249, handlingFee: 16, bagFee: 5, deliveryTime: '10 to 12 min', active: true
       },
       zepto: {
-        id: 'zepto',
-        name: 'Zepto',
-        color: '#7C3AED',
-        textColor: '#ffffff',
-        bgClass: 'bg-purple-600',
-        tag: 'Zepto',
-        badgeBorder: 'border-purple-500/40',
-        deliveryFee: 30,
-        freeDeliveryAbove: 249,
-        handlingFee: 10,
-        bagFee: 5,
-        deliveryTime: '10 mins',
-        active: true
+        id: 'zepto', name: 'Zepto', mark: 'Z', color: '#7C3AED', ink: '#FFFFFF', homeUrl: 'https://www.zepto.com',
+        deliveryFee: 30, freeDeliveryAbove: 249, handlingFee: 10, bagFee: 5, deliveryTime: '10 min', active: true
       },
       instamart: {
-        id: 'instamart',
-        name: 'Swiggy Instamart',
-        color: '#FC8019',
-        textColor: '#ffffff',
-        bgClass: 'bg-orange-500',
-        tag: 'Instamart',
-        badgeBorder: 'border-orange-500/40',
-        deliveryFee: 25,
-        freeDeliveryAbove: 299,
-        handlingFee: 6,
-        bagFee: 9,
-        deliveryTime: '12-15 mins',
-        active: true
+        id: 'instamart', name: 'Swiggy Instamart', mark: 'SI', color: '#FC8019', ink: '#1F1A24', homeUrl: 'https://www.swiggy.com/instamart',
+        deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 6, bagFee: 9, deliveryTime: '12 to 15 min', active: true
       },
       flipkart_minutes: {
-        id: 'flipkart_minutes',
-        name: 'Flipkart Minutes',
-        color: '#2874F0',
-        textColor: '#ffffff',
-        bgClass: 'bg-blue-600',
-        tag: 'FK Minutes',
-        badgeBorder: 'border-blue-500/40',
-        deliveryFee: 20,
-        freeDeliveryAbove: 199,
-        handlingFee: 7,
-        bagFee: 5,
-        deliveryTime: '10-15 mins',
-        active: true
+        id: 'flipkart_minutes', name: 'Flipkart Minutes', mark: 'FM', color: '#1F66DC', ink: '#FFFFFF', homeUrl: 'https://www.flipkart.com',
+        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 7, bagFee: 5, deliveryTime: '10 to 15 min', active: true
       },
       bigbasket: {
-        id: 'bigbasket',
-        name: 'BigBasket / BB Now',
-        color: '#84CC16',
-        textColor: '#000000',
-        bgClass: 'bg-lime-500',
-        tag: 'BB Now',
-        badgeBorder: 'border-lime-500/40',
-        deliveryFee: 30,
-        freeDeliveryAbove: 450,
-        handlingFee: 0,
-        bagFee: 6,
-        deliveryTime: '15-20 mins',
-        active: true
+        id: 'bigbasket', name: 'BigBasket', mark: 'BB', color: '#84CC16', ink: '#1F1A24', homeUrl: 'https://www.bigbasket.com',
+        deliveryFee: 30, freeDeliveryAbove: 450, handlingFee: 0, bagFee: 6, deliveryTime: '15 to 20 min', active: true
       },
       amazon_fresh: {
-        id: 'amazon_fresh',
-        name: 'Amazon Now / Fresh',
-        color: '#00A8E1',
-        textColor: '#000000',
-        bgClass: 'bg-cyan-500',
-        tag: 'Amazon Fresh',
-        badgeBorder: 'border-cyan-500/40',
-        deliveryFee: 35,
-        freeDeliveryAbove: 499,
-        handlingFee: 0,
-        bagFee: 0,
-        deliveryTime: 'Same-day slot',
-        active: true
+        id: 'amazon_fresh', name: 'Amazon Fresh', mark: 'A', color: '#00A8E1', ink: '#1F1A24', homeUrl: 'https://www.amazon.in',
+        deliveryFee: 35, freeDeliveryAbove: 499, handlingFee: 0, bagFee: 0, deliveryTime: 'Same day', active: true
       },
       kpn: {
-        id: 'kpn',
-        name: 'KPN Farm Fresh',
-        subName: 'Kovai Pazhamudir Nilayam',
-        color: '#10B981',
-        textColor: '#ffffff',
-        bgClass: 'bg-emerald-600',
-        tag: 'KPN Farm',
-        badgeBorder: 'border-emerald-500/40',
-        deliveryFee: 25,
-        freeDeliveryAbove: 299,
-        handlingFee: 0,
-        bagFee: 4,
-        deliveryTime: '30-45 mins',
-        active: true
+        id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://kpnfarmfresh.com',
+        deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 0, bagFee: 4, deliveryTime: '30 to 45 min', active: true
       },
       first_club: {
-        id: 'first_club',
-        name: 'First Club',
-        subName: 'Country Delight',
-        color: '#EF4444',
-        textColor: '#ffffff',
-        bgClass: 'bg-rose-600',
-        tag: 'First Club',
-        badgeBorder: 'border-rose-500/40',
-        deliveryFee: 20,
-        freeDeliveryAbove: 199,
-        handlingFee: 0,
-        bagFee: 0,
-        deliveryTime: 'Morning / 30m',
-        active: true
+        id: 'first_club', name: 'First Club', mark: 'FC', color: '#EF4444', ink: '#1F1A24', homeUrl: 'https://www.countrydelight.in',
+        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 0, deliveryTime: 'Morning or 30 min', active: true
       }
     };
 
@@ -821,7 +491,7 @@
         name: 'Nashik Red Onions',
         unit: '1 kg',
         category: 'produce',
-        emoji: '🧅',
+        image: 'images/products/onion.webp',
         keywords: ['onion', 'onions', 'pyaz', 'kanda', 'red onion'],
         prices: {
           blinkit: 38,
@@ -839,7 +509,7 @@
         name: 'Farm Hybrid Tomatoes',
         unit: '1 kg',
         category: 'produce',
-        emoji: '🍅',
+        image: 'images/products/tomato.webp',
         keywords: ['tomato', 'tomatoes', 'tamatar', 'hybrid tomato'],
         prices: {
           blinkit: 32,
@@ -857,7 +527,7 @@
         name: 'Jyoti Potatoes',
         unit: '1 kg',
         category: 'produce',
-        emoji: '🥔',
+        image: 'images/products/potato.webp',
         keywords: ['potato', 'potatoes', 'aloo', 'batata'],
         prices: {
           blinkit: 30,
@@ -875,7 +545,7 @@
         name: 'Nandini Toned Milk',
         unit: '1 L',
         category: 'dairy',
-        emoji: '🥛',
+        image: 'images/products/nandini.webp',
         keywords: ['nandini', 'milk', 'toned milk', 'doodh', 'nandini milk'],
         prices: {
           blinkit: 44,
@@ -893,7 +563,7 @@
         name: 'Amul Taaza Milk',
         unit: '500 ml',
         category: 'dairy',
-        emoji: '🥛',
+        image: 'images/products/amul.webp',
         keywords: ['amul', 'taaza', 'amul taaza', 'amul milk'],
         prices: {
           blinkit: 27,
@@ -911,7 +581,7 @@
         name: 'Country Delight Cow Milk',
         unit: '1 L',
         category: 'dairy',
-        emoji: '🐄',
+        image: 'images/products/cowmilk.webp',
         keywords: ['country delight', 'cow milk', 'cd milk', 'desi milk'],
         prices: {
           blinkit: 78,
@@ -929,7 +599,7 @@
         name: 'Aashirvaad Shudh Chakki Atta',
         unit: '5 kg',
         category: 'staples',
-        emoji: '🌾',
+        image: 'images/products/atta.webp',
         keywords: ['atta', 'aashirvaad', 'wheat flour', 'chakki atta', 'aashirwad'],
         prices: {
           blinkit: 265,
@@ -947,7 +617,7 @@
         name: 'India Gate Feast Rozzana Basmati Rice',
         unit: '5 kg',
         category: 'staples',
-        emoji: '🍚',
+        image: 'images/products/rice.webp',
         keywords: ['rice', 'basmati', 'india gate', 'rozzana', 'chawal'],
         prices: {
           blinkit: 435,
@@ -965,7 +635,7 @@
         name: 'Fortune Refined Sunflower Oil',
         unit: '1 L',
         category: 'staples',
-        emoji: '🌻',
+        image: 'images/products/oil.webp',
         keywords: ['oil', 'fortune', 'sunflower oil', 'cooking oil', 'tel'],
         prices: {
           blinkit: 148,
@@ -983,7 +653,7 @@
         name: 'Farm White Eggs',
         unit: '12 pcs',
         category: 'dairy',
-        emoji: '🥚',
+        image: 'images/products/eggs.webp',
         keywords: ['eggs', 'egg', 'anda', 'ande', 'farm eggs', '12 eggs'],
         prices: {
           blinkit: 96,
@@ -1001,7 +671,7 @@
         name: 'Pollachi Tender Coconut',
         unit: '1 pc',
         category: 'produce',
-        emoji: '🥥',
+        image: 'images/products/coconut.webp',
         keywords: ['coconut', 'tender coconut', 'nariyal', 'elaneer'],
         prices: {
           blinkit: 65,
@@ -1019,7 +689,7 @@
         name: 'Tata Salt Vacuum Evaporated',
         unit: '1 kg',
         category: 'staples',
-        emoji: '🧂',
+        image: 'images/products/salt.webp',
         keywords: ['salt', 'tata salt', 'namak', 'vacuum salt'],
         prices: {
           blinkit: 28,
@@ -1100,24 +770,25 @@
       { itemId: 'eggs_12pcs', qty: 1 }
     ];
 
-    let isAudioEnabled = true;
     let isListening = false;
     let activeCategory = 'all';
-    let currentVoiceSpotlightItem = null;
+    let searchText = '';
+    let searchResultItem = null;  // a searched product that is not in the catalog
+    let wantsTwoStores = false;
+    let currentVoiceSpotlightItem = null;  // the product in the comparison dialog
     let speechRecognitionInstance = null;
-    let lastOptimalSplit = null;
 
     // PIN Code Directory & City Dark Store Serviceability
     const PINCODE_DIRECTORY = {
-      "560": { city: "Bengaluru", locality: "Koramangala / HSR / Indiranagar", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"] },
-      "110": { city: "New Delhi", locality: "Connaught Place / South Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Delhi
-      "122": { city: "Gurugram", locality: "Cyber City / DLF", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "201": { city: "Noida", locality: "Sector 18 / Expressway", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "400": { city: "Mumbai", locality: "Bandra / South Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Mumbai
-      "600": { city: "Chennai", locality: "T. Nagar / Adyar", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn"] }, // First Club out of stock
-      "500": { city: "Hyderabad", locality: "Hitec City / Madhapur", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }, // KPN & First Club out of stock
-      "641": { city: "Coimbatore", locality: "Town Hall / Gandhipuram", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart"] }, // Blinkit, Zepto, FK Minutes unserviceable
-      "411": { city: "Pune", locality: "Kothrud / Viman Nagar", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }
+      "560": { city: "Bengaluru", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"] },
+      "110": { city: "New Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Delhi
+      "122": { city: "Gurugram", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
+      "201": { city: "Noida", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
+      "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Mumbai
+      "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn"] }, // First Club out of stock
+      "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }, // KPN & First Club out of stock
+      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart"] }, // Blinkit, Zepto, FK Minutes unserviceable
+      "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }
     };
 
     let currentPincode = "560034";
@@ -1130,17 +801,13 @@
         const data = PINCODE_DIRECTORY[prefix];
         return {
           pincode: pin,
-          city: data.city,
-          locality: data.locality,
-          state: data.state,
+          place: `${data.city}, ${data.state}`,
           serviceableStores: [...data.activeStores]
         };
       }
       return {
         pincode: pin,
-        city: `PIN ${pin}`,
-        locality: "Metro Zone",
-        state: "India",
+        place: 'Your area',
         serviceableStores: ["blinkit", "zepto", "instamart", "bigbasket", "amazon_fresh", "flipkart_minutes"]
       };
     }
@@ -1172,37 +839,12 @@
     function updatePincodeLocation(newPin) {
       const cleaned = String(newPin || '').trim();
       if (!/^\d{6}$/.test(cleaned)) {
-        alert('Please enter a valid 6-digit Indian PIN code (e.g. 560034, 110001, 400050, 600017, 641001).');
+        alert('Enter a 6-digit PIN code, for example 560034.');
         return;
       }
-
       currentPincode = cleaned;
       currentPincodeData = resolveClientPincode(cleaned);
-
-      // Update Header & Bar UI
-      const badge = document.getElementById('pincode-location-badge');
-      if (badge) {
-        badge.textContent = `${currentPincodeData.city} (${currentPincodeData.locality}) - ${currentPincode}`;
-      }
-      const pinInput = document.getElementById('pincode-input');
-      if (pinInput) {
-        pinInput.value = currentPincode;
-      }
-
-      const inStockCount = Object.keys(STORES).filter(sId => isStoreInStockForPincode(sId)).length;
-      const summaryEl = document.getElementById('pincode-stock-summary');
-      if (summaryEl) {
-        summaryEl.textContent = `${inStockCount} of ${Object.keys(STORES).length} platforms in stock`;
-      }
-
-      // Re-trigger live search for current input query, spotlighted item, or default
-      const liveSearchInput = document.getElementById('live-search-input');
-      const queryToSearch = (liveSearchInput && liveSearchInput.value.trim()) 
-        ? liveSearchInput.value.trim() 
-        : (currentVoiceSpotlightItem ? currentVoiceSpotlightItem.name : 'Amul Butter 500g');
-      executeLivePriceSearch(queryToSearch, false);
-
-      // Recalculate app state (Champion, Split, Rankings, Store pills)
+      setText('pincode-location-badge', currentPincodeData.place);
       renderApp();
     }
 
@@ -1377,401 +1019,264 @@
     }
 
     // ==========================================
-    // 4. UI RENDERING ENGINES
+    // 4. DRAWING THE PAGE
     // ==========================================
 
-    // Product names can come from the search box, so escape them before building HTML
+    // Product names can come from a search, so they must never be read as markup
     function escapeHtml(text) {
       const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
       return String(text).replace(/[&<>"']/g, char => entities[char]);
     }
 
-    // Initialize Store Serviceability Pills (Stock-Aware for PIN Code: displays only if in stock)
-    function renderStoreToggles() {
-      const container = document.getElementById('store-toggles-container');
-      container.innerHTML = '';
+    const MIN_SAVING_SHOWN = 5;
+    const rupees = amount => `₹${amount.toLocaleString('en-IN')}`;
+    const setText = (id, text) => { document.getElementById(id).textContent = text; };
 
-      let inStockActiveCount = 0;
-      let inStockTotalCount = 0;
-
-      Object.values(STORES).forEach(store => {
-        const isInStock = isStoreInStockForPincode(store.id);
-        // Only display if in stock for current PIN code location
-        if (!isInStock) return;
-
-        inStockTotalCount++;
-        if (store.active) inStockActiveCount++;
-
-        const btn = document.createElement('button');
-        btn.id = `toggle-${store.id}`;
-        btn.className = `p-2.5 rounded-xl border text-xs font-bold transition-all text-left flex items-center justify-between ${
-          store.active
-            ? 'bg-slate-900 border-slate-700 text-white shadow-sm ring-1 ring-emerald-500/30'
-            : 'bg-slate-950/40 border-slate-900 text-slate-500 opacity-60'
-        }`;
-
-        let statusBadge = store.active
-          ? `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-400 font-bold">IN STOCK</span>`
-          : `<span class="text-[10px] ml-1 px-1.5 py-0.5 rounded font-mono bg-slate-800 text-slate-500">PAUSED</span>`;
-
-        btn.innerHTML = `
-          <div class="flex items-center space-x-2 truncate">
-            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${store.color}"></span>
-            <span class="truncate">${store.tag}</span>
-          </div>
-          ${statusBadge}
-        `;
-
-        btn.addEventListener('click', () => {
-          store.active = !store.active;
-          renderApp();
-        });
-
-        container.appendChild(btn);
-      });
-
-      const serviceableEl = document.getElementById('serviceable-count');
-      if (serviceableEl) {
-        serviceableEl.textContent = `${inStockActiveCount} of ${inStockTotalCount} In Stock in PIN ${currentPincode}`;
-      }
+    function storeMark(store) {
+      return `<span class="mark" style="background:${store.color};color:${store.ink}" aria-hidden="true">${store.mark}</span>`;
     }
 
-    // Render Shopping Basket Rows
-    function renderBasket() {
-      const container = document.getElementById('basket-items-list');
-      const countEl = document.getElementById('basket-item-count');
-      container.innerHTML = '';
-
-      if (basket.length === 0) {
-        countEl.textContent = '0 items';
-        container.innerHTML = `
-          <div class="py-12 text-center text-slate-400 space-y-2">
-            <i data-lucide="shopping-bag" class="w-10 h-10 mx-auto text-slate-600"></i>
-            <p class="font-medium text-sm">Your shopping basket is empty</p>
-            <p class="text-xs text-slate-500">Add staples from the catalog below or paste your WhatsApp list!</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      const totalItemsCount = basket.reduce((sum, item) => sum + item.qty, 0);
-      countEl.textContent = `${basket.length} products (${totalItemsCount} total units)`;
-
-      basket.forEach((cartItem, index) => {
-        const item = CATALOG.find(c => c.id === cartItem.itemId);
-        if (!item) return;
-
-        // Find min price among in-stock active stores for this PIN code
-        const inStockStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k, item.id));
-        let minPrice = Infinity;
-        let minStore = null;
-
-        inStockStores.forEach(sId => {
-          const p = item.prices[sId];
-          if (p !== undefined && p < minPrice) {
-            minPrice = p;
-            minStore = STORES[sId];
-          }
-        });
-
-        const row = document.createElement('div');
-        row.className = 'py-3 flex items-center justify-between gap-3 group';
-        row.innerHTML = `
-          <div class="flex items-center space-x-3 min-w-0">
-            <span class="text-2xl flex-shrink-0">${item.emoji}</span>
-            <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${escapeHtml(item.name)}</h4>
-              <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                <span>${item.unit}</span>
-                <span>•</span>
-                <span class="${minPrice === Infinity ? 'text-rose-400' : 'text-emerald-400'} font-medium">
-                  ${minPrice === Infinity ? 'Out of stock in PIN' : `${item.isPlaceholder ? 'Placeholder' : 'Best'}: ₹${minPrice} (${minStore ? minStore.tag : 'N/A'})`}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center space-x-3 flex-shrink-0">
-            <!-- Quantity Control -->
-            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5">
-              <button class="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white" onclick="changeBasketQty('${item.id}', -1)" title="Decrease">
-                -
-              </button>
-              <span class="w-7 text-center font-mono text-xs font-bold text-emerald-400">${cartItem.qty}</span>
-              <button class="w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white" onclick="changeBasketQty('${item.id}', 1)" title="Increase">
-                +
-              </button>
-            </div>
-
-            <!-- Remove Button -->
-            <button class="text-slate-500 hover:text-rose-400 p-1 rounded-md transition-colors" onclick="removeBasketItem('${item.id}')" title="Remove">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-
-      lucide.createIcons();
+    // Products found by searching have no photo, so they show a symbol for their kind
+    function picture(item) {
+      return item.image
+        ? `<img src="${item.image}" alt="" width="136" height="136">`
+        : `<span class="glyph" aria-hidden="true">${item.emoji}</span>`;
     }
 
-    // Render Full Catalog Explorer Cards
+    function stepper(item, qty, place) {
+      const name = escapeHtml(item.name);
+      return `
+        <div class="stepper">
+          <button type="button" data-focus="${place}-less-${item.id}" onclick="changeBasketQty('${item.id}', -1)" aria-label="One less ${name}">−</button>
+          <span>${qty}</span>
+          <button type="button" data-focus="${place}-more-${item.id}" onclick="addCatalogItemToBasket('${item.id}')" aria-label="One more ${name}">+</button>
+        </div>`;
+    }
+
+    // Prices for one product at the ticked stores that serve this PIN, cheapest first
+    function rankedPrices(item) {
+      return Object.keys(STORES)
+        .filter(id => isStoreInStockForPincode(id, item.id) && item.prices[id] !== undefined)
+        .map(id => ({ store: STORES[id], price: item.prices[id] }))
+        .sort((a, b) => a.price - b.price);
+    }
+
+    function productCard(item) {
+      const ranked = rankedPrices(item);
+      const cheapest = ranked[0];
+      const saving = cheapest ? ranked[ranked.length - 1].price - cheapest.price : 0;
+      const inBasket = basket.find(line => line.itemId === item.id);
+      const name = escapeHtml(item.name);
+
+      const offer = cheapest
+        ? `<b>${rupees(cheapest.price)}</b><span>${item.isPlaceholder ? 'placeholder price' : `at ${cheapest.store.name}`}</span>`
+        : `<span>No ticked store delivers this to ${currentPincode}</span>`;
+
+      return `
+        <div class="tile">
+          ${picture(item)}
+          ${saving >= MIN_SAVING_SHOWN && !item.isPlaceholder ? `<span class="saving">Save up to ${rupees(saving)}</span>` : ''}
+          <div class="tile-action">
+            ${inBasket
+              ? stepper(item, inBasket.qty, 'card')
+              : `<button type="button" class="btn btn-line" data-focus="card-more-${item.id}" onclick="addCatalogItemToBasket('${item.id}')" aria-label="Add ${name}">Add</button>`}
+          </div>
+        </div>
+        <h3>${name}</h3>
+        <div class="unit">${escapeHtml(item.unit)}</div>
+        <div class="offer">${offer}</div>
+        ${cheapest ? `<button type="button" class="link" data-focus="compare-${item.id}" onclick="compareStores('${item.id}')">${ranked.length > 1 ? `Compare ${ranked.length} stores` : 'See the price'}</button>` : ''}`;
+    }
+
+    // The products to show, with a line explaining a search that found nothing in the catalog
+    function visibleProducts() {
+      if (!searchText) {
+        return { items: CATALOG.filter(item => activeCategory === 'all' || item.category === activeCategory), message: '' };
+      }
+      const items = searchMatches(searchText);
+      if (items.length > 0) return { items, message: '' };
+      if (!searchResultItem) {
+        return { items, message: searchText.length < 2 ? 'Keep typing to search.' : `Estimating a price for “${searchText}”…` };
+      }
+      return {
+        items: [searchResultItem],
+        message: searchResultItem.isPlaceholder
+          ? `BachatCart has no price data for “${searchText}” yet. These figures are placeholders, so check the store for its price.`
+          : `Estimated price for “${searchText}”.`
+      };
+    }
+
     function renderCatalogCards() {
       const container = document.getElementById('catalog-cards-grid');
+      const { items, message } = visibleProducts();
+      setText('search-message', message);
+      document.getElementById('search-message').hidden = !message;
+
       container.innerHTML = '';
-
-      const filtered = CATALOG.filter(item => {
-        if (activeCategory === 'all') return true;
-        return item.category === activeCategory;
-      });
-
-      filtered.forEach(item => {
-        // Calculate min and max price among in-stock active stores for this item and PIN
-        const inStockStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k, item.id));
-        let minPrice = Infinity;
-        let maxPrice = -Infinity;
-        let bestStore = null;
-
-        inStockStores.forEach(sId => {
-          const p = item.prices[sId];
-          if (p !== undefined) {
-            if (p < minPrice) { minPrice = p; bestStore = STORES[sId]; }
-            if (p > maxPrice) { maxPrice = p; }
-          }
-        });
-
-        const inCart = basket.find(b => b.itemId === item.id);
-        const card = document.createElement('div');
-        card.className = 'p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between';
-        
-        card.innerHTML = `
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center space-x-2">
-                <span class="text-xl">${item.emoji}</span>
-                <div>
-                  <h4 class="text-xs font-bold text-slate-200">${escapeHtml(item.name)}</h4>
-                  <span class="text-[10px] text-slate-400">${item.unit}</span>
-                </div>
-              </div>
-              <button data-query="${escapeHtml(item.name)}" onclick="triggerVoiceQueryFor(this.dataset.query)" class="p-1 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800" title="Ask AI Voice about this">
-                <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-
-            <!-- Price spread -->
-            <div class="mt-2 flex items-center justify-between text-[11px]">
-              <span class="text-slate-400">Range:</span>
-              <span class="font-mono text-slate-300">
-                ${minPrice === Infinity ? '<span class="text-rose-400 font-bold">Out of stock in PIN</span>' : `₹${minPrice} - ₹${maxPrice}`}
-              </span>
-            </div>
-            <div class="text-[11px] ${minPrice === Infinity ? 'text-rose-400' : 'text-emerald-400'} font-semibold truncate">
-              ${minPrice === Infinity ? `Unavailable in PIN ${currentPincode}` : `Cheapest at ${bestStore ? bestStore.name : 'N/A'} (₹${minPrice})`}
-            </div>
-          </div>
-
-          <div class="mt-3 pt-2 border-t border-slate-800/60 flex items-center justify-between">
-            <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">${item.category}</span>
-            <button onclick="addCatalogItemToBasket('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${inCart ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30' : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950'} transition-all flex items-center space-x-1">
-              <span>${inCart ? `In Cart (${inCart.qty})` : '+ Add'}</span>
-            </button>
-          </div>
-        `;
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'product';
+        card.innerHTML = productCard(item);
         container.appendChild(card);
       });
-
-      lucide.createIcons();
     }
 
-    // Populate the Catalog Quick-Add Select
-    function populateCatalogSelect() {
-      const select = document.getElementById('catalog-quick-add-select');
-      select.innerHTML = '<option value="">+ Add item from authentic Indian staples catalog...</option>';
+    // Decides which orders to show: one store, or two when that is cheaper and asked for.
+    // If no single store sells everything, two stores are the only way to fill the basket.
+    function basketPlan() {
+      const lines = basket
+        .map(line => ({ ...line, catalogItem: CATALOG.find(item => item.id === line.itemId) }))
+        .filter(line => line.catalogItem);
+      const rankings = lines.length > 0 ? computeAllStoreRankings() : [];
+      const one = rankings[0] || null;
+      const cheapestSplit = computeSmartSplitArbitrage();
+      const split = cheapestSplit && (!one || cheapestSplit.combinedTotal < one.total) ? cheapestSplit : null;
+      const useSplit = Boolean(split) && (wantsTwoStores || !one);
 
-      CATALOG.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item.id;
-        opt.textContent = `${item.emoji} ${item.name} (${item.unit})`;
-        select.appendChild(opt);
-      });
+      let orders = [];
+      if (useSplit) {
+        orders = [
+          { store: split.storeA, cost: split.costA, lines: split.itemsA },
+          { store: split.storeB, cost: split.costB, lines: split.itemsB }
+        ];
+      } else if (one) {
+        orders = [{ store: STORES[one.storeId], cost: one, lines }];
+      }
+      const total = orders.reduce((sum, order) => sum + order.cost.total, 0);
+      return { lines, rankings, one, split, useSplit, orders, total };
     }
 
-    // Render Savings Analytics Dashboard & Platform Rankings
-    function renderAnalytics() {
-      const rankings = computeAllStoreRankings();
-      const splitResult = computeSmartSplitArbitrage();
-      lastOptimalSplit = splitResult;
-
-      const rankingsContainer = document.getElementById('store-rankings-list');
-      rankingsContainer.innerHTML = '';
-
-      if (rankings.length === 0 || basket.length === 0) {
-        document.getElementById('champion-total-cost').textContent = '₹0';
-        document.getElementById('champion-store-name').textContent = 'No Stores Serviceable';
-        document.getElementById('champion-store-sub').textContent = 'Please enable stores above';
-        document.getElementById('champion-savings-vs-worst').textContent = 'Saves ₹0';
-        document.getElementById('champion-items-subtotal').textContent = '₹0';
-        document.getElementById('champion-delivery-fee').textContent = '₹0';
-        document.getElementById('champion-handling-fee').textContent = '₹0';
-        document.getElementById('champion-bag-fee').textContent = '₹0';
-
-        document.getElementById('split-net-total').textContent = '₹0';
-        document.getElementById('split-net-savings').textContent = 'No split available';
-        document.getElementById('split-store-1-tag').textContent = 'Store 1';
-        document.getElementById('split-store-2-tag').textContent = 'Store 2';
-        document.getElementById('split-store-1-items').textContent = 'Cart empty';
-        document.getElementById('split-store-2-items').textContent = 'Cart empty';
-        return;
-      }
-
-      const champion = rankings[0];
-      const worst = rankings[rankings.length - 1];
-      const savingsVsWorst = Math.max(0, worst.total - champion.total);
-
-      // 1. Single-App Champion Card Updates
-      document.getElementById('champion-store-name').textContent = champion.storeName;
-      document.getElementById('champion-store-sub').textContent = `${STORES[champion.storeId].deliveryTime} • Lowest Single Platform Total`;
-      document.getElementById('champion-store-logo').textContent = STORES[champion.storeId].tag.substring(0, 3).toUpperCase();
-      document.getElementById('champion-store-logo').style.backgroundColor = STORES[champion.storeId].color;
-      document.getElementById('champion-store-logo').style.color = STORES[champion.storeId].textColor;
-      
-      document.getElementById('champion-total-cost').textContent = `₹${champion.total}`;
-      document.getElementById('champion-savings-vs-worst').textContent = `Saves ₹${savingsVsWorst} vs ${worst.storeName}`;
-      
-      document.getElementById('champion-items-subtotal').textContent = `₹${champion.itemsSubtotal}`;
-      document.getElementById('champion-delivery-fee').textContent = champion.deliveryFee === 0 ? 'FREE' : `₹${champion.deliveryFee}`;
-      document.getElementById('champion-handling-fee').textContent = `₹${champion.handlingFee}`;
-      document.getElementById('champion-bag-fee').textContent = `₹${champion.bagFee}`;
-
-      const championStoreObj = STORES[champion.storeId];
-      if (champion.isFreeDelivery) {
-        document.getElementById('champion-delivery-status').innerHTML = `<span class="text-emerald-400 font-bold">✓ Free Delivery Unlocked (Over ₹${championStoreObj.freeDeliveryAbove})</span>`;
-      } else {
-        const needed = championStoreObj.freeDeliveryAbove - champion.itemsSubtotal;
-        document.getElementById('champion-delivery-status').innerHTML = `<span class="text-amber-400">Add ₹${needed} more for FREE delivery</span>`;
-      }
-
-      // 2. Smart Split (Bachat Jugaad) Card Updates
-      if (splitResult && splitResult.combinedTotal < champion.total) {
-        const netArbitrageSavings = champion.total - splitResult.combinedTotal;
-        document.getElementById('split-net-total').textContent = `₹${splitResult.combinedTotal}`;
-        document.getElementById('split-net-savings').textContent = `🔥 Extra ₹${netArbitrageSavings} saved vs Single Champion!`;
-        document.getElementById('split-store-1-tag').textContent = splitResult.storeA.tag;
-        document.getElementById('split-store-2-tag').textContent = splitResult.storeB.tag;
-
-        document.getElementById('split-store-1-header').innerHTML = `
-          <span>${splitResult.storeA.tag} (${splitResult.itemsA.length} items)</span>
-          <span class="font-mono text-emerald-400">₹${splitResult.costA.total}</span>
-        `;
-        document.getElementById('split-store-1-items').textContent = splitResult.itemsA.map(i => `${i.qty}x ${i.catalogItem.name.split(' ')[0]}`).join(', ');
-        document.getElementById('split-store-1-fees').textContent = `Items: ₹${splitResult.costA.itemsSubtotal} • Delivery: ₹${splitResult.costA.deliveryFee} • Fees: ₹${splitResult.costA.handlingFee + splitResult.costA.bagFee}`;
-
-        document.getElementById('split-store-2-header').innerHTML = `
-          <span>${splitResult.storeB.tag} (${splitResult.itemsB.length} items)</span>
-          <span class="font-mono text-blue-400">₹${splitResult.costB.total}</span>
-        `;
-        document.getElementById('split-store-2-items').textContent = splitResult.itemsB.map(i => `${i.qty}x ${i.catalogItem.name.split(' ')[0]}`).join(', ');
-        document.getElementById('split-store-2-fees').textContent = `Items: ₹${splitResult.costB.itemsSubtotal} • Delivery: ₹${splitResult.costB.deliveryFee} • Fees: ₹${splitResult.costB.handlingFee + splitResult.costB.bagFee}`;
-
-        document.getElementById('split-verdict-summary').innerHTML = `
-          <i data-lucide="sparkle" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>Dual order beats single store even with both delivery & handling fees!</span>
-        `;
-        document.getElementById('smart-split-badge').className = 'px-2.5 py-1 rounded-full text-xs font-black bg-amber-500 text-slate-950 uppercase animate-pulse';
-        document.getElementById('smart-split-badge').textContent = `EXTRA ₹${netArbitrageSavings} OFF`;
-      } else {
-        // Single Champion is already optimal or no split saves more
-        document.getElementById('split-net-total').textContent = `₹${champion.total}`;
-        document.getElementById('split-net-savings').textContent = 'Single Champion is already lowest!';
-        document.getElementById('split-store-1-tag').textContent = champion.storeName;
-        document.getElementById('split-store-2-tag').textContent = 'Not Needed';
-        document.getElementById('split-store-1-items').textContent = 'Dual platform split does not overcome dual delivery fees for this basket.';
-        document.getElementById('split-store-2-items').textContent = 'Placing entire order on Single-App Champion saves maximum money!';
-        document.getElementById('split-store-1-header').innerHTML = `<span>Best Single Store</span><span class="font-mono text-emerald-400">₹${champion.total}</span>`;
-        document.getElementById('split-store-2-header').innerHTML = `<span>Alternative Split</span><span class="font-mono text-slate-400">N/A</span>`;
-        document.getElementById('split-store-1-fees').textContent = 'Single delivery fee applied';
-        document.getElementById('split-store-2-fees').textContent = 'Zero dual surcharge';
-        document.getElementById('split-verdict-summary').innerHTML = `
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span>Single-App Champion is optimal for current basket size</span>
-        `;
-        document.getElementById('smart-split-badge').className = 'px-2.5 py-1 rounded-full text-xs font-black bg-slate-800 text-slate-400';
-        document.getElementById('smart-split-badge').textContent = 'SINGLE STORE WINS';
-      }
-
-      // 3. Platform Leaderboard Ranking List
-      const minOverall = champion.total;
-      const maxOverall = worst.total;
-
-      rankings.forEach((r, idx) => {
-        const storeObj = STORES[r.storeId];
-        const isChamp = idx === 0;
-        const diffFromChamp = r.total - minOverall;
-
-        // Progress bar percentage (min is 0%, max is 100%)
-        const spread = maxOverall - minOverall;
-        const pctDiff = spread > 0 ? ((r.total - minOverall) / spread) * 100 : 0;
-
-        const row = document.createElement('div');
-        row.className = `p-3 rounded-xl border transition-all ${
-          isChamp
-            ? 'bg-emerald-950/30 border-emerald-500/50 shadow-md shadow-emerald-950/40'
-            : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
-        }`;
-
-        row.innerHTML = `
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center space-x-2.5">
-              <span class="font-mono font-bold text-xs ${isChamp ? 'text-emerald-400' : 'text-slate-500'}">
-                #${idx + 1}
-              </span>
-              <div class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: ${storeObj.color}"></div>
-              <div>
-                <span class="text-xs font-bold text-white">${storeObj.name}</span>
-                <span class="text-[10px] text-slate-400 ml-1.5">${storeObj.deliveryTime}</span>
-              </div>
-            </div>
-
-            <div class="text-right">
-              <span class="font-mono font-bold text-sm text-white">₹${r.total}</span>
-              <div class="text-[10px] ${isChamp ? 'text-emerald-400 font-bold' : 'text-rose-400'}">
-                ${isChamp ? 'Lowest Price' : `+₹${diffFromChamp} higher`}
-              </div>
-            </div>
+    function basketLine({ catalogItem: item, qty }, store) {
+      return `
+        <div class="line">
+          ${picture(item)}
+          <div class="line-name">${escapeHtml(item.name)}
+            <div class="unit">${escapeHtml(item.unit)}${item.isPlaceholder && store ? `, <span>Placeholder: ${rupees(item.prices[store.id])} each</span>` : ''}</div>
           </div>
+          ${stepper(item, qty, 'basket')}
+          <div class="cost">${store ? rupees(item.prices[store.id] * qty) : ''}</div>
+        </div>`;
+    }
 
-          <!-- Fee summary pill -->
-          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-800/60">
-            <span class="font-mono">Items: ₹${r.itemsSubtotal}</span>
-            <span>Del: ${r.deliveryFee === 0 ? '<span class="text-emerald-400">FREE</span>' : `₹${r.deliveryFee}`}</span>
-            <span>Handling: ₹${r.handlingFee}</span>
-            <span>Bag: ₹${r.bagFee}</span>
-          </div>
+    function openStoreLink({ store, cost }) {
+      return `<a class="open-store" href="${store.homeUrl}" target="_blank" rel="noopener noreferrer"><span>Open ${store.name}</span><span>${rupees(cost.total)}</span></a>`;
+    }
 
-          <!-- Comparative bar -->
-          <div class="mt-2 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500 ${isChamp ? 'bg-emerald-500' : 'bg-slate-600'}" style="width: ${isChamp ? '100%' : `${100 - pctDiff * 0.7}%`}"></div>
-          </div>
-        `;
+    function orderSection(order) {
+      const { store, cost, lines } = order;
+      return `
+        <div class="order-head">${storeMark(store)}<div><h3>${store.name}</h3><div class="unit">${store.deliveryTime}</div></div></div>
+        ${lines.map(line => basketLine(line, store)).join('')}
+        <div class="bill">
+          <span>Items</span><span>${rupees(cost.itemsSubtotal)}</span>
+          <span>Delivery</span><span>${cost.deliveryFee === 0 ? 'Free' : rupees(cost.deliveryFee)}</span>
+          <span>Handling and bag</span><span>${rupees(cost.handlingFee + cost.bagFee)}</span>
+          ${cost.deliveryFee > 0 ? `<span class="hint">Add ${rupees(store.freeDeliveryAbove - cost.itemsSubtotal)} more for free delivery</span>` : ''}
+        </div>
+        ${openStoreLink(order)}`;
+    }
 
-        rankingsContainer.appendChild(row);
+    function planNote({ one, split, useSplit }) {
+      const anyStore = Object.keys(STORES).some(id => isStoreInStockForPincode(id));
+      if (!anyStore) return 'Tick at least one store in the list of stores to see prices.';
+      if (!one && !split) return 'No store, or pair of stores, has everything in this basket.';
+      if (!one) return 'No single store has everything, so this basket needs two.';
+      if (!split) return 'One store is the cheapest way to buy this basket.';
+      const extra = rupees(one.total - split.combinedTotal);
+      return useSplit ? `You save ${extra} more, with two deliveries.` : `Two stores would save ${extra} more, with two deliveries.`;
+    }
+
+    function renderBasket(plan) {
+      const { lines, rankings, one, split, useSplit, orders, total } = plan;
+      const count = lines.reduce((sum, line) => sum + line.qty, 0);
+      const countText = `${count} ${count === 1 ? 'item' : 'items'}`;
+      const isEmpty = lines.length === 0;
+      ['basket-item-count', 'sheet-item-count', 'basket-bar-count'].forEach(id => setText(id, countText));
+      document.getElementById('basket-empty').hidden = !isEmpty;
+      document.getElementById('basket-plan').hidden = isEmpty;
+      document.getElementById('clear-basket-btn').hidden = isEmpty;
+
+      setText('basket-bar-total', isEmpty ? 'Basket is empty'
+        : orders.length === 0 ? 'No price yet'
+          : `${rupees(total)} at ${useSplit ? 'two stores' : orders[0].store.name}`);
+      setText('plan-one-total', one ? rupees(one.total) : 'Not possible');
+      setText('plan-two-total', split ? rupees(split.combinedTotal) : 'No saving');
+      const oneButton = document.getElementById('plan-one-btn');
+      const twoButton = document.getElementById('plan-two-btn');
+      oneButton.disabled = !one;
+      twoButton.disabled = !split;
+      oneButton.setAttribute('aria-pressed', String(!useSplit && Boolean(one)));
+      twoButton.setAttribute('aria-pressed', String(useSplit));
+      setText('plan-note', planNote(plan));
+
+      // With no store to buy from, the products are still listed so they can be changed
+      const container = document.getElementById('basket-items-list');
+      const sections = orders.length > 0 ? orders.map(orderSection) : [lines.map(line => basketLine(line, null)).join('')];
+      container.innerHTML = '';
+      sections.forEach(html => {
+        const section = document.createElement('section');
+        section.className = 'order';
+        section.innerHTML = html;
+        container.appendChild(section);
       });
 
-      lucide.createIcons();
+      document.getElementById('basket-pay').hidden = orders.length === 0;
+      setText('basket-total-cost', rupees(total));
+      const dearest = rankings[rankings.length - 1];
+      const saving = dearest ? dearest.total - total : 0;
+      setText('basket-savings', saving > 0 ? `${rupees(saving)} less than ${dearest.storeName}, the dearest for this basket` : '');
+      document.getElementById('basket-savings').hidden = saving <= 0;
+      document.getElementById('basket-placeholder-note').hidden = !lines.some(line => line.catalogItem.isPlaceholder);
+      document.getElementById('basket-open-links').innerHTML = orders.map(openStoreLink).join('');
+      document.getElementById('basket-open-links').hidden = orders.length === 0;
     }
 
-    // Master Render Function
+    function renderStores({ lines, rankings }) {
+      const isEmpty = lines.length === 0;
+      setText('stores-title', isEmpty ? 'Stores that deliver to you' : 'What this basket costs at each store');
+      document.getElementById('stores-columns').hidden = isEmpty;
+
+      const row = (store, className, details, total) => `
+        <tr class="${className}">
+          <th scope="row"><label><input type="checkbox" data-focus="store-${store.id}" ${store.active ? 'checked' : ''} onchange="toggleStore('${store.id}')">${storeMark(store)}<span><b>${store.name}</b><small>${store.deliveryTime}</small></span></label></th>
+          ${details}
+          <td>${total}</td>
+        </tr>`;
+
+      const priced = rankings.map((cost, index) => {
+        const store = STORES[cost.storeId];
+        const more = cost.total - rankings[0].total;
+        const delivery = cost.deliveryFee === 0 ? 'Free' : `${rupees(cost.deliveryFee)}<small>Free over ${rupees(store.freeDeliveryAbove)}</small>`;
+        return row(store, index === 0 ? 'cheapest' : '',
+          `<td class="detail">${rupees(cost.itemsSubtotal)}</td><td class="detail">${delivery}</td><td class="detail">${rupees(cost.handlingFee + cost.bagFee)}</td>`,
+          `<div class="total">${rupees(cost.total)}</div><small>${more === 0 ? 'Cheapest' : `${rupees(more)} more`}</small>`);
+      });
+
+      const isPriced = id => rankings.some(cost => cost.storeId === id);
+      const unpriced = currentPincodeData.serviceableStores.filter(id => !isPriced(id)).map(id => {
+        const reason = !STORES[id].active ? 'Not compared' : isEmpty ? '' : 'Missing an item';
+        return row(STORES[id], '', '<td class="detail"></td><td class="detail"></td><td class="detail"></td>', `<div class="total none">${reason}</div>`);
+      });
+
+      document.getElementById('store-rankings-list').innerHTML = [...priced, ...unpriced].join('');
+    }
+
     function renderApp() {
-      renderStoreToggles();
-      renderBasket();
+      // Redrawing replaces the button that was just pressed, so keyboard focus is put back on it
+      const focused = document.activeElement && document.activeElement.dataset.focus;
+      const plan = basketPlan();
       renderCatalogCards();
-      renderAnalytics();
+      renderBasket(plan);
+      renderStores(plan);
+      if (focused) {
+        const target = document.querySelector(`[data-focus="${focused}"]`)
+          || document.querySelector(`[data-focus="${focused.replace('-less-', '-more-')}"]`);
+        if (target) target.focus({ preventScroll: true });
+      }
     }
 
     // ==========================================
-    // 5. BASKET ACTIONS & BULK IMPORTER
+    // 5. BASKET ACTIONS & LIST IMPORT
     // ==========================================
     function changeBasketQty(itemId, delta) {
       const existing = basket.find(b => b.itemId === itemId);
@@ -1786,22 +1291,34 @@
       renderApp();
     }
 
-    function removeBasketItem(itemId) {
-      basket = basket.filter(b => b.itemId !== itemId);
-      renderApp();
+    // A searched product joins the catalog only once it is added to the basket
+    function addItemToBasket(item) {
+      if (!CATALOG.includes(item)) CATALOG.unshift(item);
+      changeBasketQty(item.id, 1);
+    }
+
+    function productById(itemId) {
+      return CATALOG.find(item => item.id === itemId)
+        || (searchResultItem && searchResultItem.id === itemId ? searchResultItem : null);
     }
 
     function addCatalogItemToBasket(itemId) {
-      changeBasketQty(itemId, 1);
+      const item = productById(itemId);
+      if (item) addItemToBasket(item);
     }
 
     function addSpotlightItemToBasket() {
-      if (!currentVoiceSpotlightItem) return;
-      if (!CATALOG.includes(currentVoiceSpotlightItem)) {
-        CATALOG.unshift(currentVoiceSpotlightItem);
-        populateCatalogSelect();
-      }
-      addCatalogItemToBasket(currentVoiceSpotlightItem.id);
+      if (currentVoiceSpotlightItem) addItemToBasket(currentVoiceSpotlightItem);
+    }
+
+    function chooseTwoStores(wanted) {
+      wantsTwoStores = wanted;
+      renderApp();
+    }
+
+    function toggleStore(storeId) {
+      STORES[storeId].active = !STORES[storeId].active;
+      renderApp();
     }
 
     // "2.5 kg" -> { amount: 2500, kind: 'weight' }. Returns null when there is no size.
@@ -1875,39 +1392,19 @@
     function importGroceryList(text) {
       const { items, unmatched } = parseWhatsAppGroceryList(text);
       if (items.length === 0) {
-        alert('Could not match any catalog items from the pasted text. Try checking spelling or click "Load Typical Sunday Grocery Run"!');
+        alert('Nothing on this list matches a product here. Check the spelling, or try the sample list.');
         return false;
       }
       basket = items;
       renderApp();
       if (unmatched.length > 0) {
-        alert(`These lines are not in the catalog and were skipped:\n\n${unmatched.join('\n')}\n\nUse the search bar to add them.`);
+        alert(`These lines were skipped because BachatCart doesn't list them:\n\n${unmatched.join('\n')}\n\nSearch for them to add them.`);
       }
       return true;
     }
 
     // ==========================================
-    // 6. AI VOICE SEARCH ASSISTANT ENGINE
-    // ==========================================
-
-    // Native Speech Synthesis (Text to Speech)
-    function speakText(text) {
-      if (!isAudioEnabled || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel(); // Stop any pending speech
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
-      // Look for natural English voice (prefer Indian English if available)
-      const voices = window.speechSynthesis.getVoices();
-      const indianVoice = voices.find(v => v.lang === 'en-IN' || v.name.includes('India'));
-      if (indianVoice) {
-        utterance.voice = indianVoice;
-      }
-      window.speechSynthesis.speak(utterance);
-    }
-
-    // ==========================================
-    // 6. MULTI-STORE PRICE ESTIMATES
+    // 6. PRICE ESTIMATES & SEARCH
     // ==========================================
 
     // Hand-entered baseline prices, used without the python backend, e.g. on static GitHub Pages
@@ -2012,185 +1509,196 @@
       };
     }
 
+    // Products whose words start with what has been typed so far: "oni" finds onions
+    function searchMatches(text) {
+      const typed = productWords(text);
+      return CATALOG.filter(item => {
+        const itemWords = productWords([item.name, ...item.keywords].join(' '));
+        return typed.every(word => itemWords.some(itemWord => itemWord.startsWith(word)));
+      });
+    }
+
+    let searchTimer = null;
+
+    function setSearchText(text) {
+      searchText = text.trim();
+      searchResultItem = null;
+      clearTimeout(searchTimer);
+      if (searchText) selectCategory('all');
+      renderCatalogCards();
+      if (searchText.length >= 2 && searchMatches(searchText).length === 0) {
+        const wanted = searchText;
+        searchTimer = setTimeout(() => showEstimateFor(wanted), 300);
+      }
+    }
+
+    // Shows a card for a product outside the catalog, unless the shopper has typed something else since
+    async function showEstimateFor(text) {
+      const item = await estimateUnlistedItem(text);
+      if (text !== searchText) return;
+      searchResultItem = item;
+      renderCatalogCards();
+    }
+
+    function selectCategory(category) {
+      activeCategory = category;
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.setAttribute('aria-pressed', String(tab.dataset.cat === category));
+      });
+    }
+
+    function openDialog(id) {
+      const dialog = document.getElementById(id);
+      if (dialog.showModal && !dialog.open) dialog.showModal();
+    }
+
+    function closeDialog(id) {
+      const dialog = document.getElementById(id);
+      if (dialog.close && dialog.open) dialog.close();
+    }
+
     let latestSearchId = 0;
 
+    // Looks up one product and opens it in the comparison dialog. Used by voice search.
     async function executeLivePriceSearch(rawQuery, isVoice = false) {
       if (!rawQuery || rawQuery.trim() === '') return;
       const query = rawQuery.trim();
       const searchId = ++latestSearchId;
 
-      const banner = document.getElementById('voice-spotlight-banner');
-      banner.classList.remove('hidden');
-      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-      document.getElementById('voice-query-badge').textContent = `"${query}"`;
-      document.getElementById('voice-matched-title').textContent = 'Estimating prices...';
-      document.getElementById('voice-spoken-verdict').innerHTML = `
-        <span class="inline-flex items-center gap-2">
-          <span class="w-3 h-3 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></span>
-          <span>Comparing estimated prices across 8 stores...</span>
-        </span>
-      `;
-      document.getElementById('live-scan-status-badge').textContent = '🟡 Estimating...';
+      setText('voice-matched-title', `“${query}”`);
+      setText('live-scan-status-badge', '');
+      setText('voice-spoken-verdict', 'Estimating prices…');
+      document.getElementById('compare-picture').innerHTML = '';
+      document.getElementById('voice-store-prices-grid').innerHTML = '';
+      openDialog('compare-dialog');
 
       // Catalog items already have prices; only products outside it need an estimate.
-      // An unlisted product joins the catalog only if it is added to the basket.
       const matchedItem = findCatalogMatch(query, { allowPartial: true }) || await estimateUnlistedItem(query);
       if (searchId !== latestSearchId) return;  // a newer search has started
 
-      currentVoiceSpotlightItem = matchedItem;
-
-      // Filter active stores to ONLY those strictly in-stock for current PIN code location
-      const inStockStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k, matchedItem.id));
-      let cheapestPrice = Infinity;
-      let cheapestStore = null;
-      let highestPrice = -Infinity;
-      let highestStore = null;
-
-      inStockStores.forEach(sId => {
-        const p = matchedItem.prices[sId];
-        if (p !== undefined) {
-          if (p < cheapestPrice) { cheapestPrice = p; cheapestStore = STORES[sId]; }
-          if (p > highestPrice) { highestPrice = p; highestStore = STORES[sId]; }
-        }
-      });
-
-      const savings = (cheapestPrice !== Infinity && highestPrice !== -Infinity) ? Math.max(0, highestPrice - cheapestPrice) : 0;
-      const savingsNote = highestStore && highestStore !== cheapestStore ? `, saving ₹${savings} versus ${highestStore.name}` : '';
-      const priceVerdict = matchedItem.isPlaceholder
-        ? `No price data for ${matchedItem.name} yet. These figures are placeholders, so check each store for its actual price.`
-        : `Estimated: ${cheapestStore ? cheapestStore.name : 'Unknown'} is cheapest in ${currentPincodeData.city} (PIN ${currentPincode}) for ${matchedItem.name} at about ₹${cheapestPrice}${savingsNote}.`;
-      const spokenVerdict = inStockStores.length > 0
-        ? priceVerdict
-        : `Sorry, ${matchedItem.name} is currently out of stock across quick-commerce apps in PIN ${currentPincode} (${currentPincodeData.city}).`;
-
-      // Update Spotlight Banner
-      document.getElementById('live-scan-status-badge').textContent = inStockStores.length > 0
-        ? `🟢 ${inStockStores.length} In-Stock Platforms in PIN ${currentPincode}`
-        : `🔴 Out of Stock in PIN ${currentPincode}`;
-      document.getElementById('voice-matched-title').textContent = `${matchedItem.emoji} ${matchedItem.name} (${matchedItem.unit})`;
-      document.getElementById('voice-spoken-verdict').textContent = spokenVerdict;
-
-      // Populate Store Prices Grid with direct external links (Display ONLY in-stock stores)
-      const grid = document.getElementById('voice-store-prices-grid');
-      grid.innerHTML = '';
-
-      if (inStockStores.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-6 text-center bg-slate-900/80 border border-amber-500/30 rounded-xl p-4">
-            <span class="text-2xl">⚠️</span>
-            <h4 class="text-sm font-bold text-amber-300 mt-1">Out of Stock in PIN ${currentPincode} (${currentPincodeData.city})</h4>
-            <p class="text-xs text-slate-400 mt-1">No dark stores service this item in this pincode. Try another location like Bengaluru (560034) or New Delhi (110001).</p>
-          </div>
-        `;
-      } else {
-        inStockStores.forEach(sId => {
-          const store = STORES[sId];
-          const price = matchedItem.prices[sId];
-          const isCheapest = sId === (cheapestStore ? cheapestStore.id : '');
-          const verifyUrl = generateStoreSearchUrl(sId, query);
-
-          const col = document.createElement('div');
-          col.className = `p-2.5 rounded-xl border flex flex-col justify-between transition-all ${
-            isCheapest
-              ? 'bg-emerald-950/70 border-emerald-500 shadow-md ring-1 ring-emerald-500/80'
-              : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-          }`;
-
-          col.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-200 truncate">${store.tag}</span>
-                <span class="text-[9px] font-mono text-slate-400 font-semibold">${matchedItem.isPlaceholder ? 'n/a' : 'est.'}</span>
-              </div>
-              <div class="text-lg font-black font-mono my-1 ${isCheapest ? 'text-emerald-400' : 'text-slate-200'}">
-                ₹${price}
-              </div>
-              <div class="text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase text-center ${isCheapest ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-800 text-slate-400'}">
-                ${isCheapest ? '🏆 Lowest' : 'In Stock'}
-              </div>
-            </div>
-
-            <a href="${verifyUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 pt-1.5 border-t border-slate-800/80 text-[10px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center justify-center gap-1 group truncate" title="See the actual price on ${store.name}">
-              <span>Check Store</span>
-              <i data-lucide="external-link" class="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-            </a>
-          `;
-          grid.appendChild(col);
-        });
-      }
-
-      lucide.createIcons();
-      if (isVoice) {
-        speakText(spokenVerdict);
-      }
+      const verdict = showComparison(matchedItem);
+      if (isVoice) speakText(verdict);
     }
 
-    // Browser Speech Recognition Initialization (5 Seconds Input Window)
+    function compareStores(itemId) {
+      const item = productById(itemId);
+      if (!item) return;
+      latestSearchId++;  // a search still loading must not replace this
+      showComparison(item);
+      openDialog('compare-dialog');
+    }
+
+    // Fills the comparison dialog and returns its one-sentence summary
+    function showComparison(item) {
+      currentVoiceSpotlightItem = item;
+      const ranked = rankedPrices(item);
+      const cheapest = ranked[0];
+      const dearest = ranked[ranked.length - 1];
+
+      let verdict;
+      if (!cheapest) {
+        verdict = `No ticked store delivers ${item.name} to PIN ${currentPincode}.`;
+      } else if (item.isPlaceholder) {
+        verdict = `No price data for ${item.name} yet. These figures are placeholders, so check each store for its actual price.`;
+      } else {
+        const saving = dearest.price - cheapest.price;
+        const versus = saving > 0 ? `, saving ${rupees(saving)} versus ${dearest.store.name}` : '';
+        verdict = `Estimated: ${cheapest.store.name} is cheapest for ${item.name} in PIN ${currentPincode} at about ${rupees(cheapest.price)}${versus}.`;
+      }
+
+      setText('voice-matched-title', `${item.name} (${item.unit})`);
+      setText('live-scan-status-badge', !cheapest ? 'Not available' : item.isPlaceholder ? 'Placeholder prices' : 'Estimated prices');
+      setText('voice-spoken-verdict', verdict);
+      document.getElementById('compare-picture').innerHTML = picture(item);
+
+      const list = document.getElementById('voice-store-prices-grid');
+      list.innerHTML = '';
+      ranked.forEach(({ store, price }) => {
+        const more = price - cheapest.price;
+        const note = item.isPlaceholder ? 'Placeholder' : more === 0 ? 'Cheapest' : `${rupees(more)} more`;
+        const row = document.createElement('li');
+        row.className = more === 0 && !item.isPlaceholder ? 'cheapest' : '';
+        row.innerHTML = `
+          ${storeMark(store)}
+          <div>${store.name}<small>${note}</small></div>
+          <b>${rupees(price)}</b>
+          <a href="${escapeHtml(generateStoreSearchUrl(store.id, item.name))}" target="_blank" rel="noopener noreferrer" aria-label="See ${escapeHtml(item.name)} at ${store.name}">Open</a>`;
+        list.appendChild(row);
+      });
+      return verdict;
+    }
+
+    // ==========================================
+    // 7. VOICE SEARCH
+    // ==========================================
     const VOICE_INPUT_DURATION_SECONDS = 5;
     let voiceTimerInterval = null;
     let voiceTimeout = null;
     let accumulatedTranscript = '';
 
+    // Reads a sentence aloud, in an Indian English voice where there is one
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const indianVoice = window.speechSynthesis.getVoices().find(v => v.lang === 'en-IN' || v.name.includes('India'));
+      if (indianVoice) utterance.voice = indianVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
     function setupVoiceRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const startBtn = document.getElementById('start-voice-btn');
-      const ping = document.getElementById('voice-ping');
-      const micIcon = document.getElementById('mic-icon');
-      const btnText = document.getElementById('voice-btn-text');
+      const searchForm = document.getElementById('search-form');
       const timerBar = document.getElementById('voice-timer-bar');
-
       let remainingSeconds = VOICE_INPUT_DURATION_SECONDS;
 
+      function showListening(seconds) {
+        searchForm.classList.toggle('is-listening', seconds !== null);
+        startBtn.setAttribute('aria-pressed', String(seconds !== null));
+        setText('voice-status', seconds === null ? '' : `Listening, ${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`);
+        timerBar.style.width = seconds === null ? '0' : `${(seconds / VOICE_INPUT_DURATION_SECONDS) * 100}%`;
+      }
+
+      function showVoiceProblem(message) {
+        setText('search-message', message);
+        document.getElementById('search-message').hidden = false;
+      }
+
       function clearVoiceTimers() {
-        if (voiceTimerInterval) {
-          clearInterval(voiceTimerInterval);
-          voiceTimerInterval = null;
-        }
-        if (voiceTimeout) {
-          clearTimeout(voiceTimeout);
-          voiceTimeout = null;
-        }
-        if (timerBar) {
-          timerBar.style.width = '0%';
-        }
+        clearInterval(voiceTimerInterval);
+        clearTimeout(voiceTimeout);
       }
 
       function stopListening(processResult = true) {
         const wasActive = isListening;
         isListening = false;
         clearVoiceTimers();
-        ping.classList.add('hidden');
-        btnText.textContent = 'Ask AI Voice (5s)';
-        startBtn.classList.remove('ring-2', 'ring-red-400');
+        showListening(null);
+        try {
+          speechRecognitionInstance.stop();
+        } catch (e) {}
 
-        if (speechRecognitionInstance) {
-          try {
-            speechRecognitionInstance.stop();
-          } catch (e) {}
-        }
-
-        const candidateText = accumulatedTranscript.trim();
+        const heard = accumulatedTranscript.trim();
         accumulatedTranscript = '';
-
-        if (processResult && candidateText.length > 0) {
-          executeLivePriceSearch(candidateText, true);
-        } else if (processResult && wasActive) {
-          console.log('5-second voice window finished without speech detected.');
+        if (!processResult) return;
+        if (heard) {
+          executeLivePriceSearch(heard, true);
+        } else if (wasActive) {
+          showVoiceProblem("BachatCart didn't hear anything. Press the microphone and try again.");
         }
       }
 
       if (!SpeechRecognition) {
-        console.warn('SpeechRecognition API not natively supported in this browser. Providing simulated input fallback.');
         startBtn.addEventListener('click', () => {
-          const sample = prompt('Microphone recognition requires Web Speech API support. Type your grocery query (5s test):', 'How much is 1kg onion?');
-          if (sample) executeLivePriceSearch(sample, true);
+          const typed = prompt("This browser can't listen. Type what you want to find:", 'How much is 1kg onion?');
+          if (typed) executeLivePriceSearch(typed, true);
         });
         return;
       }
 
       speechRecognitionInstance = new SpeechRecognition();
-      // Continuous = true ensures the engine does not prematurely abort during pauses in the 5-second window
+      // Continuous, so a pause does not end the five seconds early
       speechRecognitionInstance.continuous = true;
       speechRecognitionInstance.interimResults = true;
       speechRecognitionInstance.lang = 'en-IN';
@@ -2199,59 +1707,31 @@
         isListening = true;
         accumulatedTranscript = '';
         remainingSeconds = VOICE_INPUT_DURATION_SECONDS;
-        ping.classList.remove('hidden');
-        btnText.textContent = `Listening (${remainingSeconds}s)...`;
-        startBtn.classList.add('ring-2', 'ring-red-400');
-        
-        if (timerBar) {
-          timerBar.style.width = '100%';
-        }
-
         clearVoiceTimers();
+        showListening(remainingSeconds);
 
-        // 1-second countdown interval
         voiceTimerInterval = setInterval(() => {
           remainingSeconds--;
-          if (remainingSeconds > 0) {
-            btnText.textContent = `Listening (${remainingSeconds}s)...`;
-            if (timerBar) {
-              timerBar.style.width = `${(remainingSeconds / VOICE_INPUT_DURATION_SECONDS) * 100}%`;
-            }
-          } else {
-            btnText.textContent = 'Processing...';
-            if (timerBar) {
-              timerBar.style.width = '0%';
-            }
-            clearInterval(voiceTimerInterval);
-            voiceTimerInterval = null;
-          }
+          if (remainingSeconds > 0) showListening(remainingSeconds);
         }, 1000);
-
-        // Terminate listening precisely when the 5-second timer expires
-        voiceTimeout = setTimeout(() => {
-          stopListening(true);
-        }, VOICE_INPUT_DURATION_SECONDS * 1000);
+        voiceTimeout = setTimeout(() => stopListening(true), VOICE_INPUT_DURATION_SECONDS * 1000);
       };
 
       speechRecognitionInstance.onresult = (event) => {
-        let currentText = '';
-        for (let i = 0; i < event.results.length; i++) {
-          currentText += event.results[i][0].transcript + ' ';
-        }
-        if (currentText.trim().length > 0) {
-          accumulatedTranscript = currentText.trim();
-        }
+        const heard = Array.from(event.results, result => result[0].transcript).join(' ').trim();
+        if (heard) accumulatedTranscript = heard;
       };
 
       speechRecognitionInstance.onerror = (event) => {
-        console.warn('Speech recognition warning/event:', event.error);
-        if (event.error !== 'no-speech') {
-          stopListening(false);
-        }
+        if (event.error === 'no-speech') return;
+        stopListening(false);
+        showVoiceProblem(event.error === 'not-allowed'
+          ? 'To search by voice, allow the microphone for this page in your browser.'
+          : "Voice search isn't working right now. Type what you want to find instead.");
       };
 
       speechRecognitionInstance.onend = () => {
-        // If the browser ends before the 5 seconds and we are still listening, restart to complete 5-second window
+        // Some browsers stop at the first pause: carry on until the five seconds are up
         if (isListening && remainingSeconds > 0) {
           try {
             speechRecognitionInstance.start();
@@ -2263,288 +1743,115 @@
 
       startBtn.addEventListener('click', () => {
         if (isListening) {
-          // Clicking while active finishes the 5s window early and evaluates
-          stopListening(true);
-        } else {
-          try {
-            speechRecognitionInstance.start();
-          } catch (e) {
-            console.error('Error starting speech recognition:', e);
-            stopListening(false);
-          }
+          stopListening(true);  // finish early and use what was heard
+          return;
+        }
+        try {
+          speechRecognitionInstance.start();
+        } catch (e) {
+          stopListening(false);
         }
       });
     }
 
-    function triggerVoiceQueryFor(query) {
-      executeLivePriceSearch(query, true);
+    // ==========================================
+    // 8. START-UP
+    // ==========================================
+
+    // On phones the basket is its own screen at #basket, so the browser's back button closes it
+    function setupBasketScreen() {
+      const phone = window.matchMedia('(max-width: 959px)');
+      const sync = () => {
+        const open = phone.matches && window.location.hash === '#basket';
+        const wasOpen = document.body.classList.contains('basket-open');
+        document.body.classList.toggle('basket-open', open);
+        document.querySelectorAll('.top, .shop, .basket-bar, footer').forEach(part => { part.inert = open; });
+        if (open && !wasOpen) document.getElementById('close-basket-link').focus();
+        if (!open && wasOpen && phone.matches) document.querySelector('.basket-bar a').focus({ preventScroll: true });
+      };
+      window.addEventListener('hashchange', sync);
+      phone.addEventListener('change', sync);
+      sync();
     }
 
-    function renderSplitDetails(s) {
-      const content = document.getElementById('split-modal-content');
-
-      content.innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between font-bold text-emerald-400">
-            <span>Order #1: ${s.storeA.name}</span>
-            <span class="font-mono text-white">₹${s.costA.total}</span>
-          </div>
-          <div class="text-slate-300">
-            <span class="text-slate-500">Items to buy:</span>
-            <ul class="list-disc list-inside mt-1 space-y-0.5">
-              ${s.itemsA.map(i => `<li>${i.qty}x ${escapeHtml(i.catalogItem.name)} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
-            Subtotal: ₹${s.costA.itemsSubtotal} • Delivery: ₹${s.costA.deliveryFee} • Handling: ₹${s.costA.handlingFee} • Bag: ₹${s.costA.bagFee}
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between font-bold text-blue-400">
-            <span>Order #2: ${s.storeB.name}</span>
-            <span class="font-mono text-white">₹${s.costB.total}</span>
-          </div>
-          <div class="text-slate-300">
-            <span class="text-slate-500">Items to buy:</span>
-            <ul class="list-disc list-inside mt-1 space-y-0.5">
-              ${s.itemsB.map(i => `<li>${i.qty}x ${escapeHtml(i.catalogItem.name)} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
-            Subtotal: ₹${s.costB.itemsSubtotal} • Delivery: ₹${s.costB.deliveryFee} • Handling: ₹${s.costB.handlingFee} • Bag: ₹${s.costB.bagFee}
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between font-bold">
-          <span class="text-amber-300">Net Combined Total (After All Fees):</span>
-          <span class="font-mono text-lg text-amber-400">₹${s.combinedTotal}</span>
-        </div>
-      `;
+    // Keeps the basket in view while scrolling, even when it is taller than the window
+    function setupStickyBasket() {
+      const panel = document.querySelector('.basket');
+      const place = () => {
+        const top = Math.min(92, window.innerHeight - panel.offsetHeight - 16);
+        panel.style.setProperty('--basket-top', `${top}px`);
+      };
+      window.addEventListener('resize', place);
+      new ResizeObserver(place).observe(panel);
     }
 
-    // ==========================================
-    // 7. EVENT LISTENERS & INITIALIZATION
-    // ==========================================
     document.addEventListener('DOMContentLoaded', () => {
-      // Initialize Lucide Icons
-      lucide.createIcons();
-
-      // Universal Live Search Input and Button with Real-Time Debouncing
-      const liveSearchInput = document.getElementById('live-search-input');
-      const liveSearchBtn = document.getElementById('live-search-btn');
-      const searchSpinner = document.getElementById('search-spinner');
-      let searchDebounceTimer = null;
-
-      if (liveSearchBtn && liveSearchInput) {
-        // Instant search as user types (300ms debounce)
-        liveSearchInput.addEventListener('input', (e) => {
-          const val = e.target.value.trim();
-          if (searchSpinner) searchSpinner.classList.remove('hidden');
-          if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
-
-          if (val.length < 2) {
-            if (searchSpinner) searchSpinner.classList.add('hidden');
-            return;
-          }
-
-          searchDebounceTimer = setTimeout(async () => {
-            await executeLivePriceSearch(val, false);
-            if (searchSpinner) searchSpinner.classList.add('hidden');
-          }, 300);
-        });
-
-        // Click search button
-        liveSearchBtn.addEventListener('click', () => {
-          const val = liveSearchInput.value.trim();
-          if (val) executeLivePriceSearch(val, false);
-        });
-
-        // Press Enter key
-        liveSearchInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            const val = liveSearchInput.value.trim();
-            if (val) executeLivePriceSearch(val, false);
-          }
-        });
-      }
-
-      // Trending type-preset chips
-      document.querySelectorAll('.type-preset-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const itemText = chip.getAttribute('data-item');
-          if (liveSearchInput) liveSearchInput.value = itemText;
-          executeLivePriceSearch(itemText, false);
-        });
+      const searchInput = document.getElementById('live-search-input');
+      searchInput.addEventListener('input', () => setSearchText(searchInput.value));
+      document.getElementById('search-form').addEventListener('submit', event => {
+        event.preventDefault();
+        searchInput.blur();  // puts the phone keyboard away
       });
 
-      // Quick Voice Chips
-      document.querySelectorAll('.voice-preset-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const query = chip.getAttribute('data-query');
-          if (liveSearchInput) liveSearchInput.value = query;
-          executeLivePriceSearch(query, true);
-        });
-      });
-
-      // PIN Code Location Form & Quick Metro Chips
       const pincodeInput = document.getElementById('pincode-input');
-      const applyPincodeBtn = document.getElementById('apply-pincode-btn');
-
-      if (applyPincodeBtn && pincodeInput) {
-        applyPincodeBtn.addEventListener('click', () => {
-          updatePincodeLocation(pincodeInput.value);
-        });
-
-        pincodeInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            updatePincodeLocation(pincodeInput.value);
-          }
-        });
-      }
-
-      document.querySelectorAll('.pincode-quick-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const pin = chip.getAttribute('data-pin');
-          if (pincodeInput) pincodeInput.value = pin;
-          updatePincodeLocation(pin);
-        });
+      pincodeInput.addEventListener('input', () => {
+        pincodeInput.value = pincodeInput.value.replace(/\D/g, '');
+        if (pincodeInput.value.length === 6) updatePincodeLocation(pincodeInput.value);
       });
-
-      // Run an initial search on load so the comparison grid is populated immediately
-      executeLivePriceSearch('Amul Butter 500g', false);
-
-      // Audio Toggle Button
-      const audioBtn = document.getElementById('toggle-audio-btn');
-      const audioLabel = document.getElementById('audio-label');
-      const audioIcon = document.getElementById('audio-icon');
-
-      audioBtn.addEventListener('click', () => {
-        isAudioEnabled = !isAudioEnabled;
-        if (isAudioEnabled) {
-          audioLabel.textContent = 'Voice: On';
-          audioIcon.setAttribute('data-lucide', 'volume-2');
-          audioIcon.classList.remove('text-slate-500');
-          audioIcon.classList.add('text-emerald-400');
-        } else {
-          window.speechSynthesis.cancel();
-          audioLabel.textContent = 'Voice: Muted';
-          audioIcon.setAttribute('data-lucide', 'volume-x');
-          audioIcon.classList.remove('text-emerald-400');
-          audioIcon.classList.add('text-slate-500');
-        }
-        lucide.createIcons();
+      pincodeInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') updatePincodeLocation(pincodeInput.value);
       });
+      pincodeInput.addEventListener('blur', () => { pincodeInput.value = currentPincode; });
 
-      // Serviceability Select All / Clear
-      document.getElementById('select-all-stores-btn').addEventListener('click', () => {
-        Object.values(STORES).forEach(s => s.active = true);
-        renderApp();
-      });
-
-      document.getElementById('clear-stores-btn').addEventListener('click', () => {
-        // Leave at least 2 active for comparison
-        Object.values(STORES).forEach((s, idx) => s.active = idx < 2);
-        renderApp();
-      });
-
-      // Close Voice Spotlight Banner
-      document.getElementById('close-voice-banner-btn').addEventListener('click', () => {
-        document.getElementById('voice-spotlight-banner').classList.add('hidden');
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      });
-
-      // Replay Voice Verdict
-      document.getElementById('replay-voice-btn').addEventListener('click', () => {
-        const text = document.getElementById('voice-spoken-verdict').textContent;
-        speakText(text);
-      });
-
-      // Add To Basket from Voice Spotlight Banner
-      document.getElementById('voice-add-to-basket-btn').addEventListener('click', addSpotlightItemToBasket);
-
-      // Catalog Category Filter Tabs
-      document.querySelectorAll('.catalog-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.catalog-filter-btn').forEach(b => {
-            b.classList.remove('bg-emerald-500', 'text-slate-950');
-            b.classList.add('text-slate-400');
-          });
-          btn.classList.add('bg-emerald-500', 'text-slate-950');
-          btn.classList.remove('text-slate-400');
-          activeCategory = btn.getAttribute('data-cat');
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          searchInput.value = '';
+          setSearchText('');
+          selectCategory(tab.dataset.cat);
           renderCatalogCards();
         });
       });
 
-      // Quick Add from Select Box
-      document.getElementById('add-selected-item-btn').addEventListener('click', () => {
-        const sel = document.getElementById('catalog-quick-add-select');
-        const val = sel.value;
-        if (val) {
-          addCatalogItemToBasket(val);
-          sel.value = '';
-        }
-      });
-
-      // Clear Basket
+      document.getElementById('plan-one-btn').addEventListener('click', () => chooseTwoStores(false));
+      document.getElementById('plan-two-btn').addEventListener('click', () => chooseTwoStores(true));
       document.getElementById('clear-basket-btn').addEventListener('click', () => {
-        if (confirm('Are you sure you want to clear your shopping basket?')) {
+        if (confirm('Remove everything from your basket?')) {
           basket = [];
           renderApp();
         }
       });
 
-      // WhatsApp / Bulk Importer Drawer
-      const importerDrawer = document.getElementById('importer-drawer');
-      document.getElementById('toggle-importer-btn').addEventListener('click', () => {
-        importerDrawer.classList.toggle('hidden');
+      document.querySelectorAll('dialog').forEach(dialog => {
+        dialog.addEventListener('click', event => {
+          if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
+        });
+      });
+      document.getElementById('compare-dialog').addEventListener('close', () => {
+        latestSearchId++;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+      document.getElementById('replay-voice-btn').addEventListener('click', () => {
+        speakText(document.getElementById('voice-spoken-verdict').textContent);
+      });
+      document.getElementById('voice-add-to-basket-btn').addEventListener('click', () => {
+        addSpotlightItemToBasket();
+        closeDialog('compare-dialog');
       });
 
+      const listInput = document.getElementById('bulk-import-textarea');
+      document.querySelectorAll('.open-paste').forEach(button => {
+        button.addEventListener('click', () => openDialog('paste-dialog'));
+      });
       document.getElementById('load-sample-list-btn').addEventListener('click', () => {
-        const sampleText = `1kg onion\n1kg tomato\n2 nandini milk\n5kg atta\n12 eggs\ntender coconut\nsalt 1kg`;
-        document.getElementById('bulk-import-textarea').value = sampleText;
+        listInput.value = '1kg onion\n1kg tomato\n2 nandini milk\n5kg atta\n12 eggs\ntender coconut\nsalt 1kg';
       });
-
       document.getElementById('apply-bulk-import-btn').addEventListener('click', () => {
-        const text = document.getElementById('bulk-import-textarea').value;
-        if (importGroceryList(text)) {
-          importerDrawer.classList.add('hidden');
-        }
+        if (importGroceryList(listInput.value)) closeDialog('paste-dialog');
       });
 
-      // Fee Rules Modal Toggle
-      document.getElementById('toggle-fee-rules-btn').addEventListener('click', () => {
-        document.getElementById('fee-rules-modal').classList.toggle('hidden');
-      });
-
-      // Smart Split Modal
-      const splitModal = document.getElementById('split-modal');
-      document.getElementById('view-split-details-btn').addEventListener('click', () => {
-        if (!lastOptimalSplit) {
-          alert('No 2-store split currently beats the Single-App Champion for this cart.');
-          return;
-        }
-
-        renderSplitDetails(lastOptimalSplit);
-        splitModal.classList.remove('hidden');
-      });
-
-      document.getElementById('close-split-modal').addEventListener('click', () => {
-        splitModal.classList.add('hidden');
-      });
-
-      splitModal.addEventListener('click', (e) => {
-        if (e.target === splitModal) splitModal.classList.add('hidden');
-      });
-
-      // Setup Speech Recognition
       setupVoiceRecognition();
-
-      // Setup Catalog Select Options
-      populateCatalogSelect();
-
-      // Initial Render
+      setupBasketScreen();
+      setupStickyBasket();
       renderApp();
     });
   </script>
