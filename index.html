@@ -1886,10 +1886,11 @@
       `;
       document.getElementById('live-scan-status-badge').textContent = '🟡 Connecting...';
 
+      // 1. Catalog items already have prices; only products outside it need an estimate
+      let matchedItem = findCatalogMatch(query, { allowPartial: true });
       let liveData = null;
 
-      // 1. Try querying backend /api/check-live-prices
-      try {
+      if (!matchedItem) try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2000);
         const res = await fetch(`/api/check-live-prices?q=${encodeURIComponent(query)}&pincode=${encodeURIComponent(currentPincode)}`, { signal: controller.signal });
@@ -1902,8 +1903,6 @@
       }
 
       // 2. Resolve or synthesize item
-      let matchedItem = findCatalogMatch(query, { allowPartial: true });
-
       let itemPrices = {};
       let itemUnit = '1 unit';
       let itemEmoji = '🛒';
@@ -1924,12 +1923,7 @@
         // Check client heuristics
         const heur = findBaselineEstimate(query);
 
-        if (matchedItem) {
-          itemPrices = { ...matchedItem.prices };
-          itemUnit = matchedItem.unit;
-          itemEmoji = matchedItem.emoji;
-          itemCategory = matchedItem.category;
-        } else if (heur) {
+        if (heur) {
           itemPrices = { ...heur.spread };
           itemUnit = heur.unit;
           itemEmoji = heur.emoji;
@@ -1977,9 +1971,6 @@
           keywords: [qLower],
           prices: itemPrices
         };
-      } else {
-        // Keep updated prices
-        Object.assign(matchedItem.prices, itemPrices);
       }
 
       currentVoiceSpotlightItem = matchedItem;
