@@ -1831,7 +1831,8 @@
       if (packs) return Math.max(1, parseInt(packs[1], 10));
 
       const written = parseSize(cleaned);
-      const counts = (cleaned.replace(SIZE_PATTERN, ' ').match(/(?<![\w.])\d+(\.\d+)?(?![\w.])/g) || [])
+      const counts = cleaned.replace(SIZE_PATTERN, ' ').split(/[^\w.]+/)
+        .filter(word => /^\d+(\.\d+)?$/.test(word))
         .map(Number)
         .filter(n => n > 0 && n <= 100);  // larger bare numbers are not plausible counts
       const count = counts.reduce((product, n) => product * n, 1);
