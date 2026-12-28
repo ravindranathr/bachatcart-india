@@ -1380,6 +1380,12 @@
     // 4. UI RENDERING ENGINES
     // ==========================================
 
+    // Product names can come from the search box, so escape them before building HTML
+    function escapeHtml(text) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(text).replace(/[&<>"']/g, char => entities[char]);
+    }
+
     // Initialize Store Serviceability Pills (Stock-Aware for PIN Code: displays only if in stock)
     function renderStoreToggles() {
       const container = document.getElementById('store-toggles-container');
@@ -1475,7 +1481,7 @@
           <div class="flex items-center space-x-3 min-w-0">
             <span class="text-2xl flex-shrink-0">${item.emoji}</span>
             <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${item.name}</h4>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-100 truncate">${escapeHtml(item.name)}</h4>
               <div class="flex items-center space-x-2 text-[11px] text-slate-400">
                 <span>${item.unit}</span>
                 <span>•</span>
@@ -1545,11 +1551,11 @@
               <div class="flex items-center space-x-2">
                 <span class="text-xl">${item.emoji}</span>
                 <div>
-                  <h4 class="text-xs font-bold text-slate-200">${item.name}</h4>
+                  <h4 class="text-xs font-bold text-slate-200">${escapeHtml(item.name)}</h4>
                   <span class="text-[10px] text-slate-400">${item.unit}</span>
                 </div>
               </div>
-              <button onclick="triggerVoiceQueryFor('${item.name}')" class="p-1 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800" title="Ask AI Voice about this">
+              <button data-query="${escapeHtml(item.name)}" onclick="triggerVoiceQueryFor(this.dataset.query)" class="p-1 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800" title="Ask AI Voice about this">
                 <i data-lucide="mic" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -2284,6 +2290,49 @@
       executeLivePriceSearch(query, true);
     }
 
+    function renderSplitDetails(s) {
+      const content = document.getElementById('split-modal-content');
+
+      content.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between font-bold text-emerald-400">
+            <span>Order #1: ${s.storeA.name}</span>
+            <span class="font-mono text-white">₹${s.costA.total}</span>
+          </div>
+          <div class="text-slate-300">
+            <span class="text-slate-500">Items to buy:</span>
+            <ul class="list-disc list-inside mt-1 space-y-0.5">
+              ${s.itemsA.map(i => `<li>${i.qty}x ${escapeHtml(i.catalogItem.name)} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
+            Subtotal: ₹${s.costA.itemsSubtotal} • Delivery: ₹${s.costA.deliveryFee} • Handling: ₹${s.costA.handlingFee} • Bag: ₹${s.costA.bagFee}
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between font-bold text-blue-400">
+            <span>Order #2: ${s.storeB.name}</span>
+            <span class="font-mono text-white">₹${s.costB.total}</span>
+          </div>
+          <div class="text-slate-300">
+            <span class="text-slate-500">Items to buy:</span>
+            <ul class="list-disc list-inside mt-1 space-y-0.5">
+              ${s.itemsB.map(i => `<li>${i.qty}x ${escapeHtml(i.catalogItem.name)} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
+            Subtotal: ₹${s.costB.itemsSubtotal} • Delivery: ₹${s.costB.deliveryFee} • Handling: ₹${s.costB.handlingFee} • Bag: ₹${s.costB.bagFee}
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between font-bold">
+          <span class="text-amber-300">Net Combined Total (After All Fees):</span>
+          <span class="font-mono text-lg text-amber-400">₹${s.combinedTotal}</span>
+        </div>
+      `;
+    }
+
     // ==========================================
     // 7. EVENT LISTENERS & INITIALIZATION
     // ==========================================
@@ -2487,48 +2536,7 @@
           return;
         }
 
-        const content = document.getElementById('split-modal-content');
-        const s = lastOptimalSplit;
-
-        content.innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between font-bold text-emerald-400">
-              <span>Order #1: ${s.storeA.name}</span>
-              <span class="font-mono text-white">₹${s.costA.total}</span>
-            </div>
-            <div class="text-slate-300">
-              <span class="text-slate-500">Items to buy:</span>
-              <ul class="list-disc list-inside mt-1 space-y-0.5">
-                ${s.itemsA.map(i => `<li>${i.qty}x ${i.catalogItem.name} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
-              Subtotal: ₹${s.costA.itemsSubtotal} • Delivery: ₹${s.costA.deliveryFee} • Handling: ₹${s.costA.handlingFee} • Bag: ₹${s.costA.bagFee}
-            </div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between font-bold text-blue-400">
-              <span>Order #2: ${s.storeB.name}</span>
-              <span class="font-mono text-white">₹${s.costB.total}</span>
-            </div>
-            <div class="text-slate-300">
-              <span class="text-slate-500">Items to buy:</span>
-              <ul class="list-disc list-inside mt-1 space-y-0.5">
-                ${s.itemsB.map(i => `<li>${i.qty}x ${i.catalogItem.name} (${i.catalogItem.unit}) @ ₹${i.unitPrice} = ₹${i.qty * i.unitPrice}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
-              Subtotal: ₹${s.costB.itemsSubtotal} • Delivery: ₹${s.costB.deliveryFee} • Handling: ₹${s.costB.handlingFee} • Bag: ₹${s.costB.bagFee}
-            </div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between font-bold">
-            <span class="text-amber-300">Net Combined Total (After All Fees):</span>
-            <span class="font-mono text-lg text-amber-400">₹${s.combinedTotal}</span>
-          </div>
-        `;
-
+        renderSplitDetails(lastOptimalSplit);
         splitModal.classList.remove('hidden');
       });
 
