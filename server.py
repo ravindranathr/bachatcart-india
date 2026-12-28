@@ -1,5 +1,4 @@
 import http.server
-import socketserver
 import os
 import sys
 import json
@@ -239,9 +238,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Expires', '0')
         super().end_headers()
 
+# The page asks for a dozen photos at once, so requests are answered in parallel
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+
 if __name__ == "__main__":
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    with Server(("", PORT), Handler) as httpd:
         print(f"==================================================")
         print(f"  BachatCart India server running on port {PORT}")
         print(f"  URL: http://localhost:{PORT}")

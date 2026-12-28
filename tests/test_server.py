@@ -1,6 +1,6 @@
 import json
 import os
-import socketserver
+import socket
 import sys
 import threading
 import unittest
@@ -19,7 +19,7 @@ class QuietHandler(server.Handler):
 class PriceApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+        cls.httpd = server.Server(("127.0.0.1", 0), QuietHandler)
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
 
     @classmethod
@@ -49,6 +49,16 @@ class PriceApiTest(unittest.TestCase):
 
     def test_reply_has_no_invented_ping_times(self):
         self.assertNotIn("latencies", self.get("butter"))
+
+    def test_a_slow_visitor_does_not_hold_up_the_photos(self):
+        host, port = self.httpd.server_address
+        with socket.create_connection((host, port)):  # connects, then sends nothing
+            url = f"http://{host}:{port}/images/products/onion.webp"
+            with urllib.request.urlopen(url, timeout=3) as response:
+                self.assertTrue(response.read().startswith(b"RIFF"))
+
+    def test_a_page_full_of_photos_can_be_requested_at_once(self):
+        self.assertGreaterEqual(self.httpd.request_queue_size, 64)
 
 
 if __name__ == "__main__":
