@@ -1042,7 +1042,7 @@
       'ka ke ki ko kya hai bhav daam kitna kitne ' +
       'kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit ' +
       'pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
-      'noodle leaves'
+      'noodle leaves rs x'
     ).split(' '));
 
     // "How much is 1kg onions?" -> ['onion']
@@ -1798,56 +1798,85 @@
       addCatalogItemToBasket(currentVoiceSpotlightItem.id);
     }
 
+    // "2.5 kg" -> { amount: 2500, kind: 'weight' }. Returns null when there is no size.
+    const SIZE_PATTERN = /(\d+(?:\.\d+)?)\s*(kgs?|gms?|grams?|g|ltrs?|litres?|liters?|l|ml|pcs?|pieces?|nos|dozen)\b/i;
+    function parseSize(text) {
+      const match = text.match(SIZE_PATTERN);
+      if (!match) return null;
+      const amount = parseFloat(match[1]);
+      const unit = match[2].toLowerCase();
+      if (unit.startsWith('kg')) return { amount: amount * 1000, kind: 'weight' };
+      if (unit.startsWith('g')) return { amount, kind: 'weight' };
+      if (unit === 'ml') return { amount, kind: 'volume' };
+      if (unit.startsWith('l')) return { amount: amount * 1000, kind: 'volume' };
+      return { amount: unit === 'dozen' ? amount * 12 : amount, kind: 'pieces' };
+    }
+
+    // How many packs of this item cover the quantity written on the line, rounding up
+    function packsNeeded(line, item) {
+      const cleaned = line.toLowerCase()
+        .replace(/^\s*\d+[.)]\s+/, '')                          // list numbering: "2. onion"
+        .replace(/(₹|\brs\.?)\s*\d+(\.\d+)?/g, ' ')            // prices: "₹40"
+        .replace(/½/g, '0.5').replace(/¼/g, '0.25')
+        .replace(/(\d+)\s*\/\s*([1-9]\d*)/g, (_, a, b) => a / b)  // "1/2"
+        .replace(/\bx\s*(?=\d)/g, ' ').replace(/(\d)\s*x\b/g, '$1 ');  // "x2", "2 x"
+
+      const packs = cleaned.match(/(\d+)\s*(packs?|packets?|pkts?|trays?|bags?|bottles?|cartons?|box|boxes)\b/);
+      if (packs) return Math.max(1, parseInt(packs[1], 10));
+
+      const written = parseSize(cleaned);
+      const counts = (cleaned.replace(SIZE_PATTERN, ' ').match(/(?<![\w.])\d+(\.\d+)?(?![\w.])/g) || [])
+        .map(Number)
+        .filter(n => n > 0 && n <= 100);  // larger bare numbers are not plausible counts
+      const count = counts.reduce((product, n) => product * n, 1);
+
+      const pack = parseSize(item.unit);
+      let packCount = count;
+      if (pack && written && written.kind === pack.kind) {
+        packCount = count * written.amount / pack.amount;
+      } else if (pack && !written && pack.kind === 'pieces') {
+        packCount = count / pack.amount;  // "15 eggs" means eggs, not boxes
+      }
+      return Math.max(1, Math.ceil(packCount - 1e-9));  // tolerate floating-point dust
+    }
+
     // Smart WhatsApp / Notepad Shopping List Parser
     function parseWhatsAppGroceryList(text) {
-      if (!text || text.trim() === '') return [];
+      const items = [];
+      const unmatched = [];
 
-      const lines = text.split(/\r?\n|,/);
-      const parsedItems = [];
-
-      lines.forEach(line => {
-        const cleaned = line.trim().toLowerCase();
-        if (!cleaned) return;
-
-        // Try to extract quantity (e.g. "2 milk", "milk 2", "1kg onion", "5kg atta", "12 eggs")
-        let qty = 1;
-        const qtyMatch = cleaned.match(/(\d+)\s*(kg|l|litre|litres|pcs|pieces)?/);
-        if (qtyMatch && qtyMatch[1]) {
-          const num = parseInt(qtyMatch[1], 10);
-          // If it matches 5 for 5kg atta, treat as 1 unit of 5kg pack unless clearly >1 pack
-          if (num > 0 && num <= 10 && !cleaned.includes('5kg') && !cleaned.includes('12 pcs')) {
-            qty = num;
-          }
+      (text || '').split(/\r?\n|,/).map(line => line.trim()).filter(Boolean).forEach(line => {
+        const item = findCatalogMatch(line);
+        if (!item) {
+          unmatched.push(line);
+          return;
         }
 
-        // Match against catalog keywords
-        let bestMatch = null;
-        let highestScore = 0;
-
-        CATALOG.forEach(item => {
-          let score = 0;
-          item.keywords.forEach(kw => {
-            if (cleaned.includes(kw)) {
-              score += kw.length;
-            }
-          });
-          if (score > highestScore) {
-            highestScore = score;
-            bestMatch = item;
-          }
-        });
-
-        if (bestMatch) {
-          const existing = parsedItems.find(p => p.itemId === bestMatch.id);
-          if (existing) {
-            existing.qty += qty;
-          } else {
-            parsedItems.push({ itemId: bestMatch.id, qty });
-          }
+        const qty = packsNeeded(line, item);
+        const existing = items.find(p => p.itemId === item.id);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          items.push({ itemId: item.id, qty });
         }
       });
 
-      return parsedItems;
+      return { items, unmatched };
+    }
+
+    // Replaces the basket with a pasted list. Returns false if nothing on it was recognised.
+    function importGroceryList(text) {
+      const { items, unmatched } = parseWhatsAppGroceryList(text);
+      if (items.length === 0) {
+        alert('Could not match any catalog items from the pasted text. Try checking spelling or click "Load Typical Sunday Grocery Run"!');
+        return false;
+      }
+      basket = items;
+      renderApp();
+      if (unmatched.length > 0) {
+        alert(`These lines are not in the catalog and were skipped:\n\n${unmatched.join('\n')}\n\nUse the search bar to add them.`);
+      }
+      return true;
     }
 
     // ==========================================
@@ -2440,13 +2469,8 @@
 
       document.getElementById('apply-bulk-import-btn').addEventListener('click', () => {
         const text = document.getElementById('bulk-import-textarea').value;
-        const parsed = parseWhatsAppGroceryList(text);
-        if (parsed.length > 0) {
-          basket = parsed;
-          renderApp();
+        if (importGroceryList(text)) {
           importerDrawer.classList.add('hidden');
-        } else {
-          alert('Could not match any catalog items from the pasted text. Try checking spelling or click "Load Typical Sunday Grocery Run"!');
         }
       });
 
