@@ -1,7 +1,7 @@
 # BachatCart India 🇮🇳
 ### Quick-Commerce & Hyperlocal Grocery Price Arbitrage Engine
 
-BachatCart India is an Indian quick-commerce price arbitrage application that compares estimated grocery basket prices across 8 major delivery platforms, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and features an interactive AI voice search assistant.
+BachatCart India is an Indian quick-commerce price arbitrage application that compares estimated grocery basket prices across 8 major delivery platforms, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and can be searched by voice.
 
 > **Prices are estimates.** They are hand-entered baselines, not quotes from the stores. Products without a baseline show placeholder figures and are labelled as such.
 
@@ -52,32 +52,37 @@ npm test
 
 ---
 
-## 💡 Key Architectural Features
+## 💡 Key Features
 
-1. **Single-App Champion vs. Smart Split (Bachat Jugaad)**:
-   - **Single-App Champion**: Finds the single cheapest platform for the entire order, calculating exact delivery threshold waivers and handling surcharges.
-   - **Smart Split Engine**: Finds the cheapest way to divide the basket between any two stores, accounting for dual delivery and handling charges and each store's free-delivery threshold.
+1. **One store or two**:
+   - **One store**: Finds the cheapest single store for the whole basket, including delivery, handling and bag fees and each store's free-delivery threshold.
+   - **Two stores** (*Bachat Jugaad*): Finds the cheapest way to divide the basket between any two stores. It is offered only when it costs less than one store, or when no single store has everything.
 
-2. **AI Voice Search Assistant**:
-   - Integrated with Web Speech API (`SpeechRecognition` & `SpeechSynthesis`).
-   - Query by voice (e.g., *"How much is 1kg onion?"*, *"Cheapest Nandini milk 1L"*).
-   - Audio toggle to mute/unmute spoken verdicts.
-   - Simulated voice prompt chips for instant testing even without microphone access.
+2. **Search and comparison**:
+   - Typing filters the products, by English or common Hindi names (*"aloo"* finds potatoes).
+   - A product outside the catalog gets an estimate, or a placeholder that is labelled as one.
+   - "Compare stores" lists one product's price at every store, with a link to that store's own search.
 
-3. **WhatsApp / Notepad List Importer**:
-   - Paste natural shopping lists directly from WhatsApp or Notes.
+3. **Voice search**:
+   - Press the microphone and ask, for example *"How much is 1kg onion?"*. The answer is shown and read aloud.
+   - Uses the Web Speech API (`SpeechRecognition` and `SpeechSynthesis`). Browsers without it ask you to type instead.
+
+4. **Paste a list**:
+   - Paste a shopping list from WhatsApp or your notes.
    - Matches each line to a catalog item and converts the quantity to packs (*"10kg rice"* is two 5 kg packs).
    - Lists any lines it could not match.
 
-4. **Serviceability Bar**:
-   - Toggle individual store availability to reflect specific PIN code coverage in Indian metros (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad).
+5. **PIN code and store choice**:
+   - The PIN code decides which stores are compared. It covers Indian metros such as Bengaluru, Mumbai, Delhi-NCR, Chennai and Hyderabad.
+   - Untick a store to leave it out everywhere.
 
 ---
 
 ## 📁 Project Structure
 ```
 bachatcart-india/
-├── index.html        # Self-contained frontend application
+├── index.html        # The whole page: markup, styles and script
+├── images/           # Product photos, with their credits and licences
 ├── server.py         # Python HTTP server running on port 3000
 ├── package.json      # Metadata, start and test scripts
 ├── tests/            # Page tests (Node) and server tests (Python)
