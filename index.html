@@ -1211,6 +1211,7 @@
     // ==========================================
     
     // Calculates total cost for a specific store given a set of items: [{ itemId, qty }]
+    // Returns null if the store cannot supply every item: a missing price must never count as free.
     function calculateStoreBasketCost(storeId, items) {
       const store = STORES[storeId];
       if (!store || !store.active || !isStoreInStockForPincode(storeId)) return null;
@@ -1218,13 +1219,13 @@
       let itemsSubtotal = 0;
       let itemCount = 0;
 
-      items.forEach(({ itemId, qty }) => {
+      for (const { itemId, qty } of items) {
         const item = CATALOG.find(c => c.id === itemId);
-        if (item && item.prices[storeId] !== undefined) {
-          itemsSubtotal += item.prices[storeId] * qty;
-          itemCount += qty;
-        }
-      });
+        if (!item) continue;
+        if (item.prices[storeId] === undefined) return null;
+        itemsSubtotal += item.prices[storeId] * qty;
+        itemCount += qty;
+      }
 
       if (itemCount === 0) {
         return {
@@ -1298,8 +1299,8 @@
           basket.forEach(cartItem => {
             const catalogItem = CATALOG.find(c => c.id === cartItem.itemId);
             if (!catalogItem) return;
-            const priceA = catalogItem.prices[storeAId];
-            const priceB = catalogItem.prices[storeBId];
+            const priceA = catalogItem.prices[storeAId] ?? Infinity;
+            const priceB = catalogItem.prices[storeBId] ?? Infinity;
 
             if (priceA <= priceB) {
               itemsA.push({ ...cartItem, catalogItem, unitPrice: priceA });
@@ -1911,7 +1912,8 @@
       let verificationLinks = {};
 
       if (liveData && liveData.status === 'success') {
-        itemPrices = liveData.prices;
+        // Prices at every store, not just those serving this PIN, so the item survives a PIN change
+        itemPrices = liveData.all_prices;
         itemUnit = liveData.unit || '1 unit';
         itemCategory = liveData.category || 'staples';
         latencies = liveData.latencies || {};
