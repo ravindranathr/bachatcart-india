@@ -1,7 +1,9 @@
 # BachatCart India 🇮🇳
 ### Quick-Commerce & Hyperlocal Grocery Price Arbitrage Engine
 
-BachatCart India is an Indian quick-commerce price arbitrage application that compares grocery baskets in real-time across 8 major delivery platforms, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and features an interactive AI voice search assistant.
+BachatCart India is an Indian quick-commerce price arbitrage application that compares estimated grocery basket prices across 8 major delivery platforms, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and features an interactive AI voice search assistant.
+
+> **Prices are estimates.** They are hand-entered baselines, not quotes from the stores. Products without a baseline show placeholder figures and are labelled as such.
 
 ---
 
@@ -27,6 +29,12 @@ Open your browser and navigate to:
 http://localhost:3000
 ```
 
+### 3. Run the Tests
+Needs Node.js 22+ and Python 3.8+, with nothing to install:
+```bash
+npm test
+```
+
 ---
 
 ## ⚡ Modeled Platforms & Fee Mechanics
@@ -48,7 +56,7 @@ http://localhost:3000
 
 1. **Single-App Champion vs. Smart Split (Bachat Jugaad)**:
    - **Single-App Champion**: Finds the single cheapest platform for the entire order, calculating exact delivery threshold waivers and handling surcharges.
-   - **Smart Split Engine**: Tests combinatorial store pairings and partitions items to the cheapest available store, accounting for dual delivery and handling charges.
+   - **Smart Split Engine**: Finds the cheapest way to divide the basket between any two stores, accounting for dual delivery and handling charges and each store's free-delivery threshold.
 
 2. **AI Voice Search Assistant**:
    - Integrated with Web Speech API (`SpeechRecognition` & `SpeechSynthesis`).
@@ -58,7 +66,8 @@ http://localhost:3000
 
 3. **WhatsApp / Notepad List Importer**:
    - Paste natural shopping lists directly from WhatsApp or Notes.
-   - Regex and fuzzy keyword matcher maps text to catalog items and quantities.
+   - Matches each line to a catalog item and converts the quantity to packs (*"10kg rice"* is two 5 kg packs).
+   - Lists any lines it could not match.
 
 4. **Serviceability Bar**:
    - Toggle individual store availability to reflect specific PIN code coverage in Indian metros (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad).
@@ -70,6 +79,7 @@ http://localhost:3000
 bachatcart-india/
 ├── index.html        # Self-contained frontend application
 ├── server.py         # Python HTTP server running on port 3000
-├── package.json      # Metadata and start script
+├── package.json      # Metadata, start and test scripts
+├── tests/            # Page tests (Node) and server tests (Python)
 └── README.md         # Documentation & guide
 ```
