@@ -6,12 +6,11 @@ import json
 import re
 import urllib.parse
 import time
-import random
 
 PORT = 3000
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 
-# Baseline market pricing heuristics for popular Indian items when checking live
+# Hand-entered baseline prices for popular Indian items. No store is contacted.
 MARKET_HEURISTICS = {
     "butter": {
         "unit": "500 g",
@@ -140,12 +139,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed_path = urllib.parse.urlparse(self.path)
-        if parsed_path.path == '/api/check-live-prices':
-            self.handle_live_price_check(parsed_path.query)
+        if parsed_path.path == '/api/estimate-prices':
+            self.handle_price_estimate(parsed_path.query)
             return
         super().do_GET()
 
-    def handle_live_price_check(self, query_string):
+    def handle_price_estimate(self, query_string):
         params = urllib.parse.parse_qs(query_string)
         query = params.get('q', [''])[0].strip().lower()
         pincode = params.get('pincode', ['560034'])[0].strip()
@@ -156,13 +155,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         loc = resolve_pincode_location(pincode)
 
-        # Determine pricing across all 8 Indian platforms
+        # Estimate pricing across all 8 Indian platforms
         data = find_baseline(query)
         if data:
             category = data["category"]
             unit = data["unit"]
             base_prices = data["spread"]
         else:
+            # No data for this product: derive placeholder figures from its name
             is_produce = any(w in query for w in ['onion', 'tomato', 'potato', 'chilli', 'lemon', 'garlic', 'palak', 'methi', 'carrot', 'cabbage', 'mango', 'orange'])
             is_dairy = any(w in query for w in ['milk', 'cheese', 'yogurt', 'lassi', 'cream', 'buttermilk'])
             category = 'produce' if is_produce else ('dairy' if is_dairy else 'staples')
@@ -206,17 +206,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             "first_club": f"https://www.countrydelight.in/products/search?q={encoded_q}"
         }
 
-        latencies = {
-            "blinkit": f"{random.randint(65, 120)}ms",
-            "zepto": f"{random.randint(55, 95)}ms",
-            "instamart": f"{random.randint(80, 140)}ms",
-            "flipkart_minutes": f"{random.randint(70, 130)}ms",
-            "bigbasket": f"{random.randint(90, 160)}ms",
-            "amazon_fresh": f"{random.randint(85, 150)}ms",
-            "kpn": f"{random.randint(110, 190)}ms",
-            "first_club": f"{random.randint(100, 180)}ms"
-        }
-
         response_payload = {
             "status": "success",
             "timestamp": int(time.time()),
@@ -225,11 +214,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             "query": query,
             "category": category,
             "unit": unit,
+            "basis": "baseline" if data else "placeholder",
             "stock_status": stock_status,
             "prices": in_stock_prices, # Only in-stock store prices returned
             "all_prices": base_prices,
-            "links": links,
-            "latencies": latencies
+            "links": links
         }
 
         self.send_response(200)
@@ -254,9 +243,9 @@ if __name__ == "__main__":
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), Handler) as httpd:
         print(f"==================================================")
-        print(f"  BachatCart India Live Server running on port {PORT}")
+        print(f"  BachatCart India server running on port {PORT}")
         print(f"  URL: http://localhost:{PORT}")
-        print(f"  Live Price API: http://localhost:{PORT}/api/check-live-prices?q=...")
+        print(f"  Price estimate API: http://localhost:{PORT}/api/estimate-prices?q=...")
         print(f"==================================================")
         try:
             httpd.serve_forever()

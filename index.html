@@ -160,7 +160,7 @@
                 </span>
               </div>
               <p class="text-[11px] text-slate-400 mt-1">
-                Real-time stock filter: <span id="pincode-stock-summary" class="text-emerald-400 font-semibold">8 of 8 platforms in stock</span> (Out-of-stock / unserviceable stores are automatically hidden)
+                Estimated store coverage: <span id="pincode-stock-summary" class="text-emerald-400 font-semibold">8 of 8 platforms in stock</span> (Out-of-stock / unserviceable stores are automatically hidden)
               </p>
             </div>
           </div>
@@ -205,15 +205,15 @@
         </div>
       </section>
 
-      <!-- Universal Live Search & Add by Typing Section -->
+      <!-- Universal Search & Add by Typing Section -->
       <section class="glass-card rounded-2xl p-4 sm:p-5 shadow-2xl border border-emerald-500/30 bg-gradient-to-r from-slate-900 via-slate-900/90 to-emerald-950/20">
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <label for="live-search-input" class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Live Multi-Store Search & Arbitrage (Instant As-You-Type)
+              Multi-Store Price Estimates (Instant As-You-Type)
             </label>
-            <span class="text-[11px] text-emerald-400 font-medium hidden sm:inline">Pings all 8 platforms live</span>
+            <span class="text-[11px] text-emerald-400 font-medium hidden sm:inline">Estimates only. Check the store before ordering</span>
           </div>
 
           <div class="relative flex items-center">
@@ -232,7 +232,7 @@
               </div>
               <button id="live-search-btn" class="px-3.5 sm:px-5 py-2.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:brightness-110 active:scale-95 transition-all flex items-center space-x-1.5 shadow-md">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-slate-950"></i>
-                <span class="hidden sm:inline">Check Live</span>
+                <span class="hidden sm:inline">Estimate</span>
                 <span>Prices</span>
               </button>
             </div>
@@ -262,7 +262,7 @@
         </div>
       </section>
 
-      <!-- Live Multi-Store Price Spotlight Banner (Directly below search bar) -->
+      <!-- Multi-Store Price Spotlight Banner (Directly below search bar) -->
       <section id="voice-spotlight-banner" class="glass-highlight rounded-2xl p-5 shadow-2xl relative overflow-hidden transition-all duration-300 border-2 border-emerald-500/40">
         <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
 
@@ -273,12 +273,12 @@
             </div>
             <div>
               <div class="flex items-center space-x-2">
-                <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">Live Website Price Check</span>
+                <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">Estimated Price Comparison</span>
                 <span id="voice-query-badge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                   "Amul Butter 500g"
                 </span>
                 <span id="live-scan-status-badge" class="text-[10px] px-2 py-0.5 rounded font-mono bg-emerald-950 text-emerald-300 border border-emerald-500/30">
-                  🟢 8/8 Live Pings (Avg 92ms)
+                  🟡 Estimating...
                 </span>
               </div>
               <h2 id="voice-matched-title" class="text-base sm:text-lg font-bold text-white mt-0.5">
@@ -298,12 +298,12 @@
           </div>
         </div>
 
-        <!-- Live Spoken Verdict & Audio Controls -->
+        <!-- Spoken Verdict & Audio Controls -->
         <div class="mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-4">
           <div class="flex items-center space-x-3">
             <i data-lucide="bot" class="w-5 h-5 text-emerald-400 flex-shrink-0"></i>
             <p id="voice-spoken-verdict" class="text-sm font-medium text-slate-200">
-              At ₹265, First Club has the lowest price for Amul Butter, saving ₹17 versus Zepto!
+              Comparing estimated prices across 8 stores...
             </p>
           </div>
           <button id="replay-voice-btn" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5 transition-all">
@@ -312,14 +312,14 @@
           </button>
         </div>
 
-        <!-- Live Price Comparison Across Stores Grid with Direct Verification Links -->
+        <!-- Estimated Price Comparison Across Stores Grid with Direct Store Links -->
         <div class="mt-4">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-xs font-semibold text-slate-400">Live Prices & Verification Links Across Active Websites:</div>
-            <span class="text-[10px] text-slate-500">Click any card link to verify on actual store website</span>
+            <div class="text-xs font-semibold text-slate-400">Estimated Prices by Store:</div>
+            <span class="text-[10px] text-slate-500">Open a store's link to see its actual price</span>
           </div>
           <div id="voice-store-prices-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-            <!-- Dynamically populated with live prices & links -->
+            <!-- Dynamically populated with estimated prices & links -->
           </div>
         </div>
       </section>
@@ -382,7 +382,7 @@
                 </span>
                 <div>
                   <h3 class="text-xs uppercase font-extrabold tracking-wider text-emerald-400">Single-App Champion</h3>
-                  <p class="text-xs text-slate-400">Cheapest single platform for entire cart</p>
+                  <p class="text-xs text-slate-400">Cheapest single platform for entire cart (estimated)</p>
                 </div>
               </div>
               <span id="single-champion-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950">
@@ -449,7 +449,7 @@
                     <h3 class="text-xs uppercase font-extrabold tracking-wider text-amber-400">Smart Split Engine</h3>
                     <span class="text-[10px] px-1.5 py-0.5 rounded font-black bg-amber-500 text-slate-950 uppercase">Bachat Jugaad</span>
                   </div>
-                  <p class="text-xs text-slate-400">Combinatorial 2-Store Arbitrage (Net of Dual Fees)</p>
+                  <p class="text-xs text-slate-400">Combinatorial 2-Store Arbitrage (Estimated, Net of Dual Fees)</p>
                 </div>
               </div>
               <span id="smart-split-badge" class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -630,7 +630,7 @@
 
             <!-- Fee Policy Summary Collapsible -->
             <div class="my-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
-              <span>Real Indian quick-comm delivery, handling & bag fees included</span>
+              <span>Estimated prices, delivery, handling & bag fees</span>
               <button id="toggle-fee-rules-btn" class="text-emerald-400 hover:underline">View Rules</button>
             </div>
 
@@ -1145,7 +1145,7 @@
       };
     }
 
-    // Evaluates live stock status: returns true if in stock, false if out of stock
+    // Whether a store is assumed to serve this PIN. Actual stock is not checked.
     function isStoreInStockForPincode(storeId, itemId = null) {
       const store = STORES[storeId];
       if (!store || !store.active) return false;
@@ -1486,7 +1486,7 @@
                 <span>${item.unit}</span>
                 <span>•</span>
                 <span class="${minPrice === Infinity ? 'text-rose-400' : 'text-emerald-400'} font-medium">
-                  ${minPrice === Infinity ? 'Out of stock in PIN' : `Best: ₹${minPrice} (${minStore ? minStore.tag : 'N/A'})`}
+                  ${minPrice === Infinity ? 'Out of stock in PIN' : `${item.isPlaceholder ? 'Placeholder' : 'Best'}: ₹${minPrice} (${minStore ? minStore.tag : 'N/A'})`}
                 </span>
               </div>
             </div>
@@ -1906,10 +1906,10 @@
     }
 
     // ==========================================
-    // 6. LIVE MULTI-STORE SEARCH & VERIFICATION
+    // 6. MULTI-STORE PRICE ESTIMATES
     // ==========================================
 
-    // Fallback market pricing heuristics when querying live without python backend or on static GitHub Pages
+    // Hand-entered baseline prices, used without the python backend, e.g. on static GitHub Pages
     const CLIENT_MARKET_HEURISTICS = {
       "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 275, spread: { blinkit: 280, zepto: 282, instamart: 280, flipkart_minutes: 268, bigbasket: 272, amazon_fresh: 270, kpn: 275, first_club: 265 } },
       "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, flipkart_minutes: 88, bigbasket: 89, amazon_fresh: 90, kpn: 86, first_club: 82 } },
@@ -1944,112 +1944,98 @@
       }
     }
 
+    // Prices for a product with no data at all. They are derived from its name, purely so the
+    // basket has something to work with, and must always be shown as placeholders.
+    function placeholderEstimate(query) {
+      const qLower = query.toLowerCase();
+      const isProduce = ['onion', 'tomato', 'potato', 'chilli', 'lemon', 'garlic', 'palak', 'methi', 'carrot', 'cabbage', 'mango', 'orange', 'fruit', 'veg'].some(w => qLower.includes(w));
+      const isDairy = ['milk', 'cheese', 'butter', 'curd', 'ghee', 'paneer', 'yogurt'].some(w => qLower.includes(w));
+      const category = isProduce ? 'produce' : (isDairy ? 'dairy' : 'staples');
+      const emoji = isProduce ? '🥦' : (isDairy ? '🥛' : '🛒');
+      let hash = 0;
+      for (let i = 0; i < query.length; i++) hash += query.charCodeAt(i);
+      const base = 45 + (hash % 115);
+
+      const prices = {
+        blinkit: Math.round(base * 1.08),
+        zepto: Math.round(base * 1.06),
+        instamart: Math.round(base * 1.10),
+        flipkart_minutes: Math.round(base * (category === 'staples' ? 0.93 : 0.98)),
+        bigbasket: Math.round(base * 0.97),
+        amazon_fresh: Math.round(base * (category === 'staples' ? 0.95 : 1.02)),
+        kpn: Math.round(base * (category === 'produce' ? 0.85 : 1.04)),
+        first_club: Math.round(base * (category === 'dairy' ? 0.88 : 0.96)),
+      };
+      return { prices, unit: '1 pack', emoji, category, isPlaceholder: true };
+    }
+
+    // Asks the backend, falling back to the built-in baselines on static hosting
+    async function fetchEstimate(query) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000);
+        const res = await fetch(`/api/estimate-prices?q=${encodeURIComponent(query)}&pincode=${encodeURIComponent(currentPincode)}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        const reply = res.ok ? await res.json() : null;
+        if (reply && reply.status === 'success') {
+          return {
+            // Prices at every store, not just those serving this PIN, so the item survives a PIN change
+            prices: reply.all_prices,
+            unit: reply.unit || '1 unit',
+            emoji: { dairy: '🥛', produce: '🥗' }[reply.category] || '📦',
+            category: reply.category || 'staples',
+            isPlaceholder: reply.basis !== 'baseline'
+          };
+        }
+      } catch (err) {
+        // No backend, e.g. GitHub Pages or offline
+      }
+
+      const baseline = findBaselineEstimate(query);
+      if (!baseline) return placeholderEstimate(query);
+      return {
+        prices: { ...baseline.spread },
+        unit: baseline.unit,
+        emoji: baseline.emoji,
+        category: baseline.category,
+        isPlaceholder: false
+      };
+    }
+
+    async function estimateUnlistedItem(query) {
+      return {
+        id: 'custom_' + Date.now(),
+        name: query.charAt(0).toUpperCase() + query.slice(1),
+        keywords: [query.toLowerCase()],
+        ...await fetchEstimate(query)
+      };
+    }
+
+    let latestSearchId = 0;
+
     async function executeLivePriceSearch(rawQuery, isVoice = false) {
       if (!rawQuery || rawQuery.trim() === '') return;
       const query = rawQuery.trim();
-      const qLower = query.toLowerCase();
+      const searchId = ++latestSearchId;
 
       const banner = document.getElementById('voice-spotlight-banner');
       banner.classList.remove('hidden');
       banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       document.getElementById('voice-query-badge').textContent = `"${query}"`;
-      document.getElementById('voice-matched-title').textContent = `Connecting to 8 Live Quick-Commerce Websites...`;
+      document.getElementById('voice-matched-title').textContent = 'Estimating prices...';
       document.getElementById('voice-spoken-verdict').innerHTML = `
         <span class="inline-flex items-center gap-2">
           <span class="w-3 h-3 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></span>
-          <span>Pinging Blinkit, Zepto, Swiggy Instamart, FK Minutes, BigBasket, Amazon Fresh, KPN, First Club in real time...</span>
+          <span>Comparing estimated prices across 8 stores...</span>
         </span>
       `;
-      document.getElementById('live-scan-status-badge').textContent = '🟡 Connecting...';
+      document.getElementById('live-scan-status-badge').textContent = '🟡 Estimating...';
 
-      // 1. Catalog items already have prices; only products outside it need an estimate
-      let matchedItem = findCatalogMatch(query, { allowPartial: true });
-      let liveData = null;
-
-      if (!matchedItem) try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2000);
-        const res = await fetch(`/api/check-live-prices?q=${encodeURIComponent(query)}&pincode=${encodeURIComponent(currentPincode)}`, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (res.ok) {
-          liveData = await res.json();
-        }
-      } catch (err) {
-        // Fallback to client-side heuristics (e.g. GitHub Pages or offline)
-      }
-
-      // 2. Resolve or synthesize item
-      let itemPrices = {};
-      let itemUnit = '1 unit';
-      let itemEmoji = '🛒';
-      let itemCategory = 'staples';
-      let latencies = {};
-      let verificationLinks = {};
-
-      if (liveData && liveData.status === 'success') {
-        // Prices at every store, not just those serving this PIN, so the item survives a PIN change
-        itemPrices = liveData.all_prices;
-        itemUnit = liveData.unit || '1 unit';
-        itemCategory = liveData.category || 'staples';
-        latencies = liveData.latencies || {};
-        verificationLinks = liveData.links || {};
-        if (itemCategory === 'dairy') itemEmoji = '🥛';
-        else if (itemCategory === 'produce') itemEmoji = '🥗';
-        else itemEmoji = '📦';
-      } else {
-        // Check client heuristics
-        const heur = findBaselineEstimate(query);
-
-        if (heur) {
-          itemPrices = { ...heur.spread };
-          itemUnit = heur.unit;
-          itemEmoji = heur.emoji;
-          itemCategory = heur.category;
-        } else {
-          // Dynamic pricing synthesis
-          const isProduce = ['onion', 'tomato', 'potato', 'chilli', 'lemon', 'garlic', 'palak', 'methi', 'carrot', 'cabbage', 'mango', 'orange', 'fruit', 'veg'].some(w => qLower.includes(w));
-          const isDairy = ['milk', 'cheese', 'butter', 'curd', 'ghee', 'paneer', 'yogurt'].some(w => qLower.includes(w));
-          itemCategory = isProduce ? 'produce' : (isDairy ? 'dairy' : 'staples');
-          itemEmoji = isProduce ? '🥦' : (isDairy ? '🥛' : '🛒');
-          itemUnit = '1 pack';
-
-          let hash = 0;
-          for (let i = 0; i < query.length; i++) hash += query.charCodeAt(i);
-          const base = 45 + (hash % 115);
-
-          itemPrices = {
-            blinkit: Math.round(base * 1.08),
-            zepto: Math.round(base * 1.06),
-            instamart: Math.round(base * 1.10),
-            flipkart_minutes: Math.round(base * (itemCategory === 'staples' ? 0.93 : 0.98)),
-            bigbasket: Math.round(base * 0.97),
-            amazon_fresh: Math.round(base * (itemCategory === 'staples' ? 0.95 : 1.02)),
-            kpn: Math.round(base * (itemCategory === 'produce' ? 0.85 : 1.04)),
-            first_club: Math.round(base * (itemCategory === 'dairy' ? 0.88 : 0.96)),
-          };
-        }
-
-        Object.keys(STORES).forEach(sId => {
-          verificationLinks[sId] = generateStoreSearchUrl(sId, query);
-          latencies[sId] = `${Math.floor(65 + Math.random() * 85)}ms`;
-        });
-      }
-
-      // Not in the catalog: hold it as the spotlight item. It joins the catalog only if added to the basket.
-      if (!matchedItem) {
-        const dynamicId = 'custom_' + Date.now();
-        const formattedTitle = query.charAt(0).toUpperCase() + query.slice(1);
-        matchedItem = {
-          id: dynamicId,
-          name: formattedTitle,
-          unit: itemUnit,
-          category: itemCategory,
-          emoji: itemEmoji,
-          keywords: [qLower],
-          prices: itemPrices
-        };
-      }
+      // Catalog items already have prices; only products outside it need an estimate.
+      // An unlisted product joins the catalog only if it is added to the basket.
+      const matchedItem = findCatalogMatch(query, { allowPartial: true }) || await estimateUnlistedItem(query);
+      if (searchId !== latestSearchId) return;  // a newer search has started
 
       currentVoiceSpotlightItem = matchedItem;
 
@@ -2069,8 +2055,12 @@
       });
 
       const savings = (cheapestPrice !== Infinity && highestPrice !== -Infinity) ? Math.max(0, highestPrice - cheapestPrice) : 0;
+      const savingsNote = highestStore && highestStore !== cheapestStore ? `, saving ₹${savings} versus ${highestStore.name}` : '';
+      const priceVerdict = matchedItem.isPlaceholder
+        ? `No price data for ${matchedItem.name} yet. These figures are placeholders, so check each store for its actual price.`
+        : `Estimated: ${cheapestStore ? cheapestStore.name : 'Unknown'} is cheapest in ${currentPincodeData.city} (PIN ${currentPincode}) for ${matchedItem.name} at about ₹${cheapestPrice}${savingsNote}.`;
       const spokenVerdict = inStockStores.length > 0
-        ? `At ₹${cheapestPrice}, ${cheapestStore ? cheapestStore.name : 'Unknown'} has the lowest price in ${currentPincodeData.city} (PIN ${currentPincode}) for ${matchedItem.name}, saving ₹${savings} versus ${highestStore && highestStore !== cheapestStore ? highestStore.name : 'other apps'}!`
+        ? priceVerdict
         : `Sorry, ${matchedItem.name} is currently out of stock across quick-commerce apps in PIN ${currentPincode} (${currentPincodeData.city}).`;
 
       // Update Spotlight Banner
@@ -2080,7 +2070,7 @@
       document.getElementById('voice-matched-title').textContent = `${matchedItem.emoji} ${matchedItem.name} (${matchedItem.unit})`;
       document.getElementById('voice-spoken-verdict').textContent = spokenVerdict;
 
-      // Populate Live Store Prices Grid with direct external links (Display ONLY in-stock stores)
+      // Populate Store Prices Grid with direct external links (Display ONLY in-stock stores)
       const grid = document.getElementById('voice-store-prices-grid');
       grid.innerHTML = '';
 
@@ -2097,8 +2087,7 @@
           const store = STORES[sId];
           const price = matchedItem.prices[sId];
           const isCheapest = sId === (cheapestStore ? cheapestStore.id : '');
-          const pingTime = latencies[sId] || '88ms';
-          const verifyUrl = verificationLinks[sId] || generateStoreSearchUrl(sId, query);
+          const verifyUrl = generateStoreSearchUrl(sId, query);
 
           const col = document.createElement('div');
           col.className = `p-2.5 rounded-xl border flex flex-col justify-between transition-all ${
@@ -2111,7 +2100,7 @@
             <div>
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-slate-200 truncate">${store.tag}</span>
-                <span class="text-[9px] font-mono text-emerald-400 font-semibold">${pingTime}</span>
+                <span class="text-[9px] font-mono text-slate-400 font-semibold">${matchedItem.isPlaceholder ? 'n/a' : 'est.'}</span>
               </div>
               <div class="text-lg font-black font-mono my-1 ${isCheapest ? 'text-emerald-400' : 'text-slate-200'}">
                 ₹${price}
@@ -2121,8 +2110,8 @@
               </div>
             </div>
 
-            <a href="${verifyUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 pt-1.5 border-t border-slate-800/80 text-[10px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center justify-center gap-1 group truncate" title="Open live search on ${store.name}">
-              <span>Verify Live</span>
+            <a href="${verifyUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 pt-1.5 border-t border-slate-800/80 text-[10px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center justify-center gap-1 group truncate" title="See the actual price on ${store.name}">
+              <span>Check Store</span>
               <i data-lucide="external-link" class="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
             </a>
           `;
@@ -2421,7 +2410,7 @@
         });
       });
 
-      // Run initial live pricing on load so the comparison grid is populated immediately
+      // Run an initial search on load so the comparison grid is populated immediately
       executeLivePriceSearch('Amul Butter 500g', false);
 
       // Audio Toggle Button

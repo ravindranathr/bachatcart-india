@@ -27,7 +27,7 @@ class PriceApiTest(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
-    def get(self, query, pincode="560034", path="/api/check-live-prices"):
+    def get(self, query, pincode="560034", path="/api/estimate-prices"):
         params = urllib.parse.urlencode({"q": query, "pincode": pincode})
         url = f"http://127.0.0.1:{self.httpd.server_address[1]}{path}?{params}"
         with urllib.request.urlopen(url) as response:
@@ -42,6 +42,13 @@ class PriceApiTest(unittest.TestCase):
     def test_lookalike_words_do_not_borrow_a_baseline_price(self):
         for query in ("buttermilk", "butter chicken", "pineapple", "gingerbread"):
             self.assertEqual(self.get(query)["unit"], "1 unit", query)
+
+    def test_reply_says_what_its_prices_are_based_on(self):
+        self.assertEqual(self.get("butter")["basis"], "baseline")
+        self.assertEqual(self.get("shampoo")["basis"], "placeholder")
+
+    def test_reply_has_no_invented_ping_times(self):
+        self.assertNotIn("latencies", self.get("butter"))
 
 
 if __name__ == "__main__":
