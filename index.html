@@ -1278,8 +1278,7 @@
     }
 
     // Combinatorial 2-Store Split Engine (Bachat Jugaad)
-    // Evaluates every pair of active stores (A, B) and partitions each item to whichever store offers the lower price.
-    // Accurately charges Store A delivery/handling/bag fees and Store B fees if they have >= 1 item.
+    // Finds the cheapest way to divide the basket between any pair of active stores, all fees included.
     function computeSmartSplitArbitrage() {
       const activeStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k));
       if (activeStores.length < 2 || basket.length === 0) return null;
@@ -1292,26 +1291,10 @@
           const storeAId = activeStores[i];
           const storeBId = activeStores[j];
 
-          const itemsA = [];
-          const itemsB = [];
+          const partition = findCheapestPartition(storeAId, storeBId);
+          if (!partition) continue;
 
-          // For each basket item, assign to the cheaper store between A & B
-          basket.forEach(cartItem => {
-            const catalogItem = CATALOG.find(c => c.id === cartItem.itemId);
-            if (!catalogItem) return;
-            const priceA = catalogItem.prices[storeAId] ?? Infinity;
-            const priceB = catalogItem.prices[storeBId] ?? Infinity;
-
-            if (priceA <= priceB) {
-              itemsA.push({ ...cartItem, catalogItem, unitPrice: priceA });
-            } else {
-              itemsB.push({ ...cartItem, catalogItem, unitPrice: priceB });
-            }
-          });
-
-          // Must partition to both stores to be a real 2-store split
-          if (itemsA.length === 0 || itemsB.length === 0) continue;
-
+          const { itemsA, itemsB } = partition;
           const costA = calculateStoreBasketCost(storeAId, itemsA);
           const costB = calculateStoreBasketCost(storeBId, itemsB);
           if (!costA || !costB) continue;
@@ -1333,6 +1316,64 @@
       }
 
       return bestSplit;
+    }
+
+    // Sending each item to its cheaper store is not always best: a dearer item can earn free delivery.
+    // So items are placed one at a time, keeping the cheapest way to reach each pair of store subtotals.
+    // Subtotals past the free-delivery threshold are equivalent, which keeps the number of pairs small.
+    function findCheapestPartition(storeAId, storeBId) {
+      const storeA = STORES[storeAId];
+      const storeB = STORES[storeBId];
+      let states = new Map([['0|0', { subtotalA: 0, subtotalB: 0, spent: 0, countA: 0, countB: 0, last: null }]]);
+
+      for (const cartItem of basket) {
+        const catalogItem = CATALOG.find(c => c.id === cartItem.itemId);
+        if (!catalogItem) continue;
+
+        const next = new Map();
+        const place = (state, inA, unitPrice) => {
+          if (unitPrice === undefined) return;
+          const price = unitPrice * cartItem.qty;
+          const subtotalA = inA ? Math.min(state.subtotalA + price, storeA.freeDeliveryAbove) : state.subtotalA;
+          const subtotalB = inA ? state.subtotalB : Math.min(state.subtotalB + price, storeB.freeDeliveryAbove);
+          const spent = state.spent + price;
+          const key = `${subtotalA}|${subtotalB}`;
+          if (next.has(key) && next.get(key).spent <= spent) return;
+          next.set(key, {
+            subtotalA, subtotalB, spent,
+            countA: state.countA + (inA ? 1 : 0),
+            countB: state.countB + (inA ? 0 : 1),
+            last: { inA, item: { ...cartItem, catalogItem, unitPrice }, previous: state.last }
+          });
+        };
+        for (const state of states.values()) {
+          place(state, true, catalogItem.prices[storeAId]);
+          place(state, false, catalogItem.prices[storeBId]);
+        }
+        states = next;
+      }
+
+      let best = null;
+      let bestCost = Infinity;
+      for (const state of states.values()) {
+        // Must use both stores to be a real 2-store split
+        if (state.countA === 0 || state.countB === 0) continue;
+        const cost = state.spent
+          + (state.subtotalA >= storeA.freeDeliveryAbove ? 0 : storeA.deliveryFee)
+          + (state.subtotalB >= storeB.freeDeliveryAbove ? 0 : storeB.deliveryFee);
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = state;
+        }
+      }
+      if (!best) return null;
+
+      const itemsA = [];
+      const itemsB = [];
+      for (let step = best.last; step; step = step.previous) {
+        (step.inA ? itemsA : itemsB).unshift(step.item);
+      }
+      return { itemsA, itemsB };
     }
 
     // ==========================================
