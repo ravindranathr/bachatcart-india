@@ -1034,6 +1034,60 @@
       }
     ];
 
+    // Words that describe the question or the pack rather than the product itself
+    const FILLER_WORDS = new Set((
+      'a an the of for in on at to is are was do does i me my we you can could please hey hi and or with from ' +
+      'how much many what whats which where who tell show find get give check compare buy order add need want some any ' +
+      'price rate cost best cheap cheapest lowest low today now near right app store ' +
+      'ka ke ki ko kya hai bhav daam kitna kitne ' +
+      'kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit ' +
+      'pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
+      'noodle leaves'
+    ).split(' '));
+
+    // "How much is 1kg onions?" -> ['onion']
+    function productWords(text) {
+      return text.toLowerCase()
+        .replace(/['’]/g, '')
+        .split(/[^\p{L}\p{M}\p{N}]+/u)
+        .filter(word => word && !/^x?\d+(kg|kgs|g|gm|gms|l|ltr|ml|pc|pcs|x)?$/.test(word))
+        .filter(word => !FILLER_WORDS.has(word))
+        .map(word => word.length > 3 ? word.replace(/oes$/, 'o').replace(/([^s])s$/, '$1') : word)
+        .filter(word => !FILLER_WORDS.has(word));
+    }
+
+    // Finds the catalog item a query names. Every product word must belong to the item, so
+    // "amul butter" is not Amul milk and "coconut oil" is neither coconut nor sunflower oil.
+    function findCatalogMatch(query, { allowPartial = false } = {}) {
+      const words = productWords(query);
+      if (words.length === 0) return null;
+
+      let bestMatch = null;
+      let highestScore = 0;
+      CATALOG.forEach(item => {
+        const itemWords = new Set(productWords([item.name, ...item.keywords].join(' ')));
+        if (!words.every(word => itemWords.has(word))) return;
+
+        const score = item.keywords.reduce((sum, keyword) => {
+          const keywordWords = productWords(keyword);
+          const isNamed = keywordWords.length > 0 && keywordWords.every(word => words.includes(word));
+          return isNamed ? sum + keyword.length : sum;
+        }, 0);
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = item;
+        }
+      });
+      if (bestMatch || !allowPartial) return bestMatch;
+
+      // As-you-type: "oni" is on its way to "onion"
+      const typed = words.join(' ');
+      if (typed.length < 3) return null;
+      return CATALOG.find(item =>
+        [item.name, ...item.keywords].some(text => productWords(text).join(' ').startsWith(typed))
+      ) || null;
+    }
+
     // ==========================================
     // 2. APPLICATION STATE
     // ==========================================
@@ -1693,6 +1747,15 @@
       changeBasketQty(itemId, 1);
     }
 
+    function addSpotlightItemToBasket() {
+      if (!currentVoiceSpotlightItem) return;
+      if (!CATALOG.includes(currentVoiceSpotlightItem)) {
+        CATALOG.unshift(currentVoiceSpotlightItem);
+        populateCatalogSelect();
+      }
+      addCatalogItemToBasket(currentVoiceSpotlightItem.id);
+    }
+
     // Smart WhatsApp / Notepad Shopping List Parser
     function parseWhatsAppGroceryList(text) {
       if (!text || text.trim() === '') return [];
@@ -1783,6 +1846,12 @@
       "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, flipkart_minutes: 34, bigbasket: 35, amazon_fresh: 36, kpn: 28, first_club: 30 } }
     };
 
+    // The product is the last word: "amul butter" is butter, "butter chicken" is not
+    function findBaselineEstimate(query) {
+      const product = productWords(query).at(-1);
+      return Object.hasOwn(CLIENT_MARKET_HEURISTICS, product) ? CLIENT_MARKET_HEURISTICS[product] : null;
+    }
+
     function generateStoreSearchUrl(storeId, query) {
       const q = encodeURIComponent(query);
       switch(storeId) {
@@ -1833,10 +1902,7 @@
       }
 
       // 2. Resolve or synthesize item
-      let matchedItem = CATALOG.find(item => 
-        item.name.toLowerCase().includes(qLower) || 
-        item.keywords.some(kw => qLower.includes(kw))
-      );
+      let matchedItem = findCatalogMatch(query, { allowPartial: true });
 
       let itemPrices = {};
       let itemUnit = '1 unit';
@@ -1856,13 +1922,7 @@
         else itemEmoji = '📦';
       } else {
         // Check client heuristics
-        let heur = null;
-        for (const [k, v] of Object.entries(CLIENT_MARKET_HEURISTICS)) {
-          if (qLower.includes(k)) {
-            heur = v;
-            break;
-          }
-        }
+        const heur = findBaselineEstimate(query);
 
         if (matchedItem) {
           itemPrices = { ...matchedItem.prices };
@@ -1904,7 +1964,7 @@
         });
       }
 
-      // If item was not in baseline catalog, dynamically register it so basket & arbitrage can use it
+      // Not in the catalog: hold it as the spotlight item. It joins the catalog only if added to the basket.
       if (!matchedItem) {
         const dynamicId = 'custom_' + Date.now();
         const formattedTitle = query.charAt(0).toUpperCase() + query.slice(1);
@@ -1917,9 +1977,6 @@
           keywords: [qLower],
           prices: itemPrices
         };
-        CATALOG.unshift(matchedItem);
-        populateCatalogSelect();
-        renderCatalogCards();
       } else {
         // Keep updated prices
         Object.assign(matchedItem.prices, itemPrices);
@@ -2302,11 +2359,7 @@
       });
 
       // Add To Basket from Voice Spotlight Banner
-      document.getElementById('voice-add-to-basket-btn').addEventListener('click', () => {
-        if (currentVoiceSpotlightItem) {
-          addCatalogItemToBasket(currentVoiceSpotlightItem.id);
-        }
-      });
+      document.getElementById('voice-add-to-basket-btn').addEventListener('click', addSpotlightItemToBasket);
 
       // Catalog Category Filter Tabs
       document.querySelectorAll('.catalog-filter-btn').forEach(btn => {

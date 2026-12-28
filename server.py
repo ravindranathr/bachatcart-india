@@ -3,6 +3,7 @@ import socketserver
 import os
 import sys
 import json
+import re
 import urllib.parse
 import time
 import random
@@ -74,6 +75,32 @@ MARKET_HEURISTICS = {
     }
 }
 
+# Words that describe the question or the pack rather than the product itself.
+# Keep in step with FILLER_WORDS in index.html.
+FILLER_WORDS = set((
+    "a an the of for in on at to is are was do does i me my we you can could please hey hi and or with from "
+    "how much many what whats which where who tell show find get give check compare buy order add need want some any "
+    "price rate cost best cheap cheapest lowest low today now near right app store "
+    "ka ke ki ko kya hai bhav daam kitna kitne "
+    "kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit "
+    "pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good "
+    "noodle leaves"
+).split())
+SIZE_WORD = re.compile(r"x?\d+(kg|kgs|g|gm|gms|l|ltr|ml|pc|pcs|x)?")
+
+def find_baseline(query):
+    """The product is the last word: "amul butter" is butter, "butter chicken" is not."""
+    words = re.split(r"[^a-z0-9]+", query.lower().replace("'", ""))
+    for word in reversed(words):
+        if not word or SIZE_WORD.fullmatch(word) or word in FILLER_WORDS:
+            continue
+        if len(word) > 3:
+            word = re.sub(r"([^s])s$", r"\1", re.sub(r"oes$", "o", word))
+        if word in FILLER_WORDS:
+            continue
+        return MARKET_HEURISTICS.get(word)
+    return None
+
 # PIN Code Directory with City & Store Serviceability
 PINCODE_REGIONS = {
     "560": {"city": "Bengaluru", "locality": "Koramangala / HSR / Indiranagar", "state": "Karnataka", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"]},
@@ -130,14 +157,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         loc = resolve_pincode_location(pincode)
 
         # Determine pricing across all 8 Indian platforms
-        matched_key = None
-        for key in MARKET_HEURISTICS:
-            if key in query:
-                matched_key = key
-                break
-
-        if matched_key:
-            data = MARKET_HEURISTICS[matched_key]
+        data = find_baseline(query)
+        if data:
             category = data["category"]
             unit = data["unit"]
             base_prices = data["spread"]

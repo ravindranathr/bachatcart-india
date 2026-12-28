@@ -1,0 +1,48 @@
+import json
+import os
+import socketserver
+import sys
+import threading
+import unittest
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import server
+
+
+class QuietHandler(server.Handler):
+    def log_message(self, *args):
+        pass
+
+
+class PriceApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def get(self, query, pincode="560034", path="/api/check-live-prices"):
+        params = urllib.parse.urlencode({"q": query, "pincode": pincode})
+        url = f"http://127.0.0.1:{self.httpd.server_address[1]}{path}?{params}"
+        with urllib.request.urlopen(url) as response:
+            return json.load(response)
+
+    def test_named_product_gets_its_baseline_price(self):
+        for query in ("Amul Butter 500g", "price of butter", "butter"):
+            self.assertEqual(self.get(query)["all_prices"]["blinkit"], 280, query)
+        self.assertEqual(self.get("Bananas 1kg")["all_prices"]["blinkit"], 50)
+        self.assertEqual(self.get("Maggi Pack of 12")["all_prices"]["blinkit"], 168)
+
+    def test_lookalike_words_do_not_borrow_a_baseline_price(self):
+        for query in ("buttermilk", "butter chicken", "pineapple", "gingerbread"):
+            self.assertEqual(self.get(query)["unit"], "1 unit", query)
+
+
+if __name__ == "__main__":
+    unittest.main()
