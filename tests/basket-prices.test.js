@@ -31,9 +31,9 @@ test('an item searched in one PIN still has a price at every compared store afte
   const app = loadApp({ fetchImpl: backendServing('instamart', 'bigbasket', 'amazon_fresh', 'kpn') });
   app.run('updatePincodeLocation("641001")');
   await app.search('shampoo');
-  app.run('basket = []; addSpotlightItemToBasket(); updatePincodeLocation("560034")');
+  app.run('basket = []; addSpotlightItemToBasket(); basket[0].qty = 3; updatePincodeLocation("560034")');
   const subtotals = app.run('Object.fromEntries(computeAllStoreRankings().map(r => [r.storeId, r.itemsSubtotal]))');
-  assert.deepEqual(subtotals, { blinkit: 108, zepto: 106, instamart: 110, kpn: 85 });
+  assert.deepEqual(subtotals, { blinkit: 324, zepto: 318, instamart: 330, kpn: 255 });
 });
 
 test('a store with no price for a basket item is left out of the ranking', () => {

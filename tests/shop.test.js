@@ -157,6 +157,25 @@ test('delivery that is not free says how much more would make it free', () => {
   assert.match(rows[0], /Blinkit[\s\S]*Add ₹155 more for free delivery/);
 });
 
+test('KPN is not suggested for an order below its minimum of ₹199', () => {
+  const app = loadApp();
+  const atKpn = () => app.run("computeAllStoreRankings().some(r => r.storeId === 'kpn')");
+  app.run("CATALOG[0].prices = { blinkit: 250, kpn: 198 }; basket = [{ itemId: 'onion_1kg', qty: 1 }]; renderApp()");
+  assert.equal(atKpn(), false);
+  assert.match(app.element('store-rankings-list').innerHTML, /KPN Farm Fresh<\/b>[^]*?Minimum order ₹199/);
+  app.run('CATALOG[0].prices.kpn = 199; renderApp()');
+  assert.equal(atKpn(), true);
+});
+
+test('Blinkit, Zepto and Instamart deliver free from ₹199', () => {
+  const app = loadApp();
+  for (const id of ['blinkit', 'zepto', 'instamart']) {
+    const delivery = price => app.run(`CATALOG[0].prices.${id} = ${price}; calculateStoreBasketCost('${id}', [{ itemId: 'onion_1kg', qty: 1 }]).deliveryFee`);
+    assert.ok(delivery(198) > 0, id);
+    assert.equal(delivery(199), 0, id);
+  }
+});
+
 test('the stores table lists only stores that serve the PIN code', () => {
   const app = loadApp();
   app.run('updatePincodeLocation("641001")');

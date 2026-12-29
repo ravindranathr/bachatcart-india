@@ -20,6 +20,18 @@ test('the split counts free-delivery thresholds, not just the lowest item prices
   assert.equal(total(app.run('computeSmartSplitArbitrage()')), 511);
 });
 
+test('a split never leaves a store with less than its minimum order', () => {
+  const app = loadApp();
+  // Onions alone at KPN would be cheapest, but 150 is below its minimum, so the potatoes go there too.
+  app.run(`CATALOG.forEach(item => { item.prices = {}; });
+    CATALOG[0].prices = { blinkit: 400, kpn: 150 };
+    CATALOG[1].prices = { blinkit: 300, kpn: 600 };
+    CATALOG[2].prices = { blinkit: 60, kpn: 70 };
+    basket = CATALOG.slice(0, 3).map(c => ({ itemId: c.id, qty: 1 }))`);
+  const split = app.run('computeSmartSplitArbitrage()');
+  assert.deepEqual([split.storeB.id, split.itemsB.map(i => i.itemId)], ['kpn', ['onion_1kg', 'potato_1kg']]);
+});
+
 test('the split is the cheapest of every possible split, over 200 baskets', () => {
   const app = loadApp();
   // Reference answer: price every way of dividing the basket between every pair of stores.
