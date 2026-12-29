@@ -1,0 +1,135 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp } = require('./load-app.js');
+
+const root = path.join(__dirname, '..');
+// Renders into empty containers, as the test DOM does not clear children when innerHTML is reset
+function redraw(app, code) {
+  for (const id of ['catalog-cards-grid', 'basket-items-list']) app.element(id).children.length = 0;
+  app.run(code);
+  return id => app.element(id).children.map(child => child.innerHTML);
+}
+
+test('every catalog product has a photo in the repo', () => {
+  for (const image of loadApp().run('CATALOG.map(c => c.image)')) {
+    assert.ok(fs.statSync(path.join(root, image)).size > 0, image);
+  }
+});
+
+test('the page loads no script from another site', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /<script[^>]+src=/);
+});
+
+test('every element the script looks up exists in the page', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const ids = new Set([...html.matchAll(/\bid="([^"$]+)"/g)].map(m => m[1]));
+  for (const [, id] of html.matchAll(/getElementById\('([^']+)'\)/g)) assert.ok(ids.has(id), id);
+});
+
+test('typing filters the products, by any name they go by', () => {
+  const app = loadApp();
+  const names = text => app.run(`searchMatches(${JSON.stringify(text)}).map(c => c.id)`);
+  assert.deepEqual(names('milk'), ['nandini_milk_1l', 'amul_milk_500ml', 'cd_cow_milk_1l']);
+  assert.deepEqual(names('oni'), ['onion_1kg']);
+  assert.deepEqual(names('aloo'), ['potato_1kg']);
+  assert.deepEqual(names('coconut oil'), []);
+  assert.equal(names('1 kg').length, app.run('CATALOG.length'));
+});
+
+test('a typed product that is not in the catalog gets a card, labelled as a placeholder', async () => {
+  const app = loadApp();
+  app.run('searchText = "shampoo"');
+  app.element('catalog-cards-grid').children.length = 0;
+  await app.showEstimate('shampoo');
+  const cards = app.element('catalog-cards-grid').children.map(c => c.innerHTML);
+  assert.equal(cards.length, 1);
+  assert.match(cards[0], /Shampoo/);
+  assert.match(cards[0], /placeholder price/i);
+  assert.doesNotMatch(cards[0], /Save up to/);
+  assert.equal(app.run('CATALOG.length'), 12);
+  assert.match(app.element('search-message').textContent, /no price data/);
+});
+
+test('a product card shows the cheapest store and the most it can save', () => {
+  const cards = redraw(loadApp(), 'renderApp()')('catalog-cards-grid');
+  const onion = cards.find(card => card.includes('Nashik Red Onions'));
+  assert.match(onion, /₹29/);
+  assert.match(onion, /at KPN Farm Fresh/);
+  assert.match(onion, /Save up to ₹10/);
+  assert.match(onion, /Compare 8 stores/);
+});
+
+test('the basket shows the cheapest single store, then the split when asked', () => {
+  const app = loadApp();
+  const one = redraw(app, 'renderApp()')('basket-items-list');
+  assert.equal(one.length, 1);
+  assert.match(one[0], /First Club/);
+  assert.equal(app.element('basket-total-cost').textContent, '₹480');
+  assert.equal(app.element('plan-two-total').textContent, '₹476');
+
+  const two = redraw(app, 'chooseTwoStores(true)')('basket-items-list');
+  assert.equal(two.length, 2);
+  assert.match(two[0], /Flipkart Minutes[\s\S]*Aashirvaad/);
+  assert.match(two[1], /First Club[\s\S]*Nashik/);
+  assert.equal(app.element('basket-total-cost').textContent, '₹476');
+});
+
+test('two stores are not offered when they cost more', () => {
+  const app = loadApp();
+  app.run('basket = [{ itemId: "tomato_1kg", qty: 1 }, { itemId: "onion_1kg", qty: 1 }]; chooseTwoStores(true)');
+  assert.equal(app.run('basketPlan().useSplit'), false);
+  assert.equal(app.element('plan-two-total').textContent, 'No saving');
+});
+
+test('a basket no single store can fill is split over two', () => {
+  const app = loadApp();
+  app.run(`for (const id of Object.keys(STORES)) delete CATALOG[id === 'kpn' ? 1 : 0].prices[id];
+    basket = [{ itemId: "onion_1kg", qty: 1 }, { itemId: "tomato_1kg", qty: 1 }]; renderApp()`);
+  assert.equal(app.run('basketPlan().useSplit'), true);
+  assert.match(app.element('plan-note').textContent, /No single store/);
+});
+
+test('unticking a store leaves it out of the prices and the basket', () => {
+  const app = loadApp();
+  const cards = redraw(app, 'toggleStore("kpn")')('catalog-cards-grid');
+  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹32[\s\S]*at First Club[\s\S]*Compare 7 stores/);
+  assert.match(app.element('store-rankings-list').innerHTML, /Not compared/);
+  app.run('toggleStore("kpn")');
+  assert.doesNotMatch(app.element('store-rankings-list').innerHTML, /Not compared/);
+});
+
+test('with every store unticked the basket can still be edited', () => {
+  const app = loadApp();
+  const rows = redraw(app, 'Object.values(STORES).forEach(s => s.active = false); renderApp()')('basket-items-list');
+  assert.match(rows.join(''), /Nashik Red Onions[\s\S]*One less/);
+  assert.match(app.element('plan-note').textContent, /Tick at least one store/);
+});
+
+test('an empty basket says what to do next', () => {
+  const app = loadApp();
+  app.run('basket = []; renderApp()');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="basket-empty"[^>]*>[^<]*Add products/);
+  assert.equal(app.element('basket-empty').hidden, false);
+  assert.equal(app.element('basket-plan').hidden, true);
+  assert.equal(app.element('stores-title').textContent, 'Stores that deliver to you');
+  assert.equal(app.element('stores-columns').hidden, true);
+});
+
+test('delivery that is not free says how much more would make it free', () => {
+  const app = loadApp();
+  const rows = redraw(app, 'basket = [{ itemId: "onion_1kg", qty: 1 }]; renderApp()')('basket-items-list');
+  assert.match(rows[0], /First Club[\s\S]*Add ₹167 more for free delivery/);
+});
+
+test('the stores table lists only stores that serve the PIN code', () => {
+  const app = loadApp();
+  app.run('updatePincodeLocation("641001")');
+  const table = app.element('store-rankings-list').innerHTML;
+  assert.match(table, /KPN Farm Fresh/);
+  assert.doesNotMatch(table, /Blinkit|Zepto|First Club/);
+  assert.match(app.element('pincode-location-badge').textContent, /Coimbatore/);
+});
