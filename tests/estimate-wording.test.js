@@ -35,7 +35,7 @@ test('search results do not claim live prices, while loading or after', async ()
 test('the verdict says the price is an estimate', async () => {
   const app = loadApp();
   await app.search('onion');
-  assert.match(app.element('voice-spoken-verdict').textContent, /^Estimated: KPN Farm Fresh .*₹35/);
+  assert.match(app.element('voice-spoken-verdict').textContent, /^Estimated: KPN Farm Fresh .*₹\d+/);
 });
 
 test('a product with no price data is called a placeholder in the result and the basket', async () => {

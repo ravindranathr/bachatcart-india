@@ -181,10 +181,15 @@ test('the page says when its prices were last checked', () => {
 
 test('no milk pouch is listed above the price printed on it', () => {
   const app = loadApp();
-  for (const [id, printed] of [['nandini_milk_1l', 56], ['amul_milk_500ml', 31]]) {
+  for (const [id, printed] of [['nandini_milk_1l', 54], ['amul_milk_500ml', 30]]) {
     const highest = app.run(`Math.max(...Object.values(CATALOG.find(c => c.id === '${id}').prices))`);
     assert.equal(highest, printed, id);
   }
+});
+
+test('every product can be compared, at two checked stores or more', () => {
+  const app = loadApp();
+  for (const [name, stores] of app.run('CATALOG.map(item => [item.name, rankedPrices(item).length])')) assert.ok(stores >= 2, name);
 });
 
 test('each store link opens a page that shows that store', () => {

@@ -37,9 +37,9 @@ class PriceApiTest(unittest.TestCase):
 
     def test_named_product_gets_its_baseline_price(self):
         for query in ("Amul Butter 500g", "price of butter", "butter"):
-            self.assertEqual(self.get(query)["all_prices"]["blinkit"], 323, query)
-        self.assertEqual(self.get("Bananas 1kg")["all_prices"]["blinkit"], 50)
-        self.assertEqual(self.get("Maggi Pack of 12")["all_prices"]["blinkit"], 168)
+            self.assertEqual(self.get(query)["all_prices"], {"zepto": 325, "instamart": 325, "kpn": 308}, query)
+        self.assertEqual(self.get("Bananas 1kg")["unit"], "3 pcs")
+        self.assertEqual(self.get("Maggi Pack of 12")["unit"], "420 g (Pack of 6)")
 
     def test_lookalike_words_do_not_borrow_a_baseline_price(self):
         for query in ("buttermilk", "butter chicken", "pineapple", "gingerbread"):

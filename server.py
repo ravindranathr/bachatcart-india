@@ -14,62 +14,52 @@ MARKET_HEURISTICS = {
     "butter": {
         "unit": "500 g",
         "category": "dairy",
-        "base": 317,
-        "spread": {"blinkit": 323, "zepto": 325, "instamart": 323, "kpn": 317}
+        "spread": {"zepto": 325, "instamart": 325, "kpn": 308}
     },
     "paneer": {
-        "unit": "200 g",
+        "unit": "200 g (Amul)",
         "category": "dairy",
-        "base": 90,
-        "spread": {"blinkit": 95, "zepto": 94, "instamart": 96, "kpn": 86}
+        "spread": {"blinkit": 105, "zepto": 105, "instamart": 110}
     },
     "curd": {
-        "unit": "400 g",
+        "unit": "400 g (Milky Mist)",
         "category": "dairy",
-        "base": 40,
-        "spread": {"blinkit": 42, "zepto": 42, "instamart": 42, "kpn": 39}
+        "spread": {"blinkit": 43, "kpn": 40}
     },
     "ghee": {
-        "unit": "1 L",
+        "unit": "1 L (Nandini)",
         "category": "dairy",
-        "base": 650,
-        "spread": {"blinkit": 670, "zepto": 665, "instamart": 675, "kpn": 645}
+        "spread": {"blinkit": 834}
     },
     "maggi": {
-        "unit": "840 g (Pack of 12)",
+        "unit": "420 g (Pack of 6)",
         "category": "staples",
-        "base": 168,
-        "spread": {"blinkit": 168, "zepto": 165, "instamart": 170, "kpn": 168}
+        "spread": {"blinkit": 80, "kpn": 77}
     },
     "bread": {
-        "unit": "400 g",
+        "unit": "400 g (Britannia Milk)",
         "category": "staples",
-        "base": 45,
-        "spread": {"blinkit": 45, "zepto": 45, "instamart": 48, "kpn": 42}
+        "spread": {"blinkit": 60, "instamart": 60}
     },
     "apple": {
-        "unit": "1 kg (Royal Gala)",
+        "unit": "2 pcs (Royal Gala, about 300 g)",
         "category": "produce",
-        "base": 180,
-        "spread": {"blinkit": 195, "zepto": 190, "instamart": 199, "kpn": 155}
+        "spread": {"blinkit": 112, "instamart": 111, "kpn": 102}
     },
     "banana": {
-        "unit": "1 kg (Robusta)",
+        "unit": "3 pcs",
         "category": "produce",
-        "base": 45,
-        "spread": {"blinkit": 50, "zepto": 48, "instamart": 52, "kpn": 35}
+        "spread": {"blinkit": 24, "instamart": 25}
     },
     "coriander": {
-        "unit": "100 g",
+        "unit": "1 bunch",
         "category": "produce",
-        "base": 15,
-        "spread": {"blinkit": 18, "zepto": 16, "instamart": 19, "kpn": 10}
+        "spread": {"blinkit": 14, "instamart": 15, "kpn": 8}
     },
     "ginger": {
-        "unit": "250 g",
+        "unit": "200 g",
         "category": "produce",
-        "base": 35,
-        "spread": {"blinkit": 40, "zepto": 38, "instamart": 42, "kpn": 28}
+        "spread": {"blinkit": 28, "instamart": 31, "kpn": 25}
     }
 }
 
