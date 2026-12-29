@@ -143,6 +143,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    # Answers both GET and HEAD. Everything else in this folder, such as .git, stays private
+    def send_head(self):
+        path = os.path.relpath(self.translate_path(self.path), DIRECTORY)
+        is_page = path in (os.curdir, 'index.html')
+        is_image = path.startswith('images' + os.sep) and os.path.isfile(os.path.join(DIRECTORY, path))
+        if not (is_page or is_image):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def handle_price_estimate(self, query_string):
         params = urllib.parse.parse_qs(query_string)
         query = params.get('q', [''])[0].strip().lower()
