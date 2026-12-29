@@ -15,61 +15,61 @@ MARKET_HEURISTICS = {
         "unit": "500 g",
         "category": "dairy",
         "base": 317,
-        "spread": {"blinkit": 323, "zepto": 325, "instamart": 323, "flipkart_minutes": 309, "bigbasket": 313, "amazon_fresh": 311, "kpn": 317, "country_delight": 305}
+        "spread": {"blinkit": 323, "zepto": 325, "instamart": 323, "kpn": 317}
     },
     "paneer": {
         "unit": "200 g",
         "category": "dairy",
         "base": 90,
-        "spread": {"blinkit": 95, "zepto": 94, "instamart": 96, "flipkart_minutes": 88, "bigbasket": 89, "amazon_fresh": 90, "kpn": 86, "country_delight": 82}
+        "spread": {"blinkit": 95, "zepto": 94, "instamart": 96, "kpn": 86}
     },
     "curd": {
         "unit": "400 g",
         "category": "dairy",
         "base": 40,
-        "spread": {"blinkit": 42, "zepto": 42, "instamart": 42, "flipkart_minutes": 38, "bigbasket": 40, "amazon_fresh": 40, "kpn": 39, "country_delight": 36}
+        "spread": {"blinkit": 42, "zepto": 42, "instamart": 42, "kpn": 39}
     },
     "ghee": {
         "unit": "1 L",
         "category": "dairy",
         "base": 650,
-        "spread": {"blinkit": 670, "zepto": 665, "instamart": 675, "flipkart_minutes": 620, "bigbasket": 630, "amazon_fresh": 625, "kpn": 645, "country_delight": 599}
+        "spread": {"blinkit": 670, "zepto": 665, "instamart": 675, "kpn": 645}
     },
     "maggi": {
         "unit": "840 g (Pack of 12)",
         "category": "staples",
         "base": 168,
-        "spread": {"blinkit": 168, "zepto": 165, "instamart": 170, "flipkart_minutes": 149, "bigbasket": 154, "amazon_fresh": 150, "kpn": 168, "country_delight": 165}
+        "spread": {"blinkit": 168, "zepto": 165, "instamart": 170, "kpn": 168}
     },
     "bread": {
         "unit": "400 g",
         "category": "staples",
         "base": 45,
-        "spread": {"blinkit": 45, "zepto": 45, "instamart": 48, "flipkart_minutes": 42, "bigbasket": 44, "amazon_fresh": 44, "kpn": 42, "country_delight": 40}
+        "spread": {"blinkit": 45, "zepto": 45, "instamart": 48, "kpn": 42}
     },
     "apple": {
         "unit": "1 kg (Royal Gala)",
         "category": "produce",
         "base": 180,
-        "spread": {"blinkit": 195, "zepto": 190, "instamart": 199, "flipkart_minutes": 175, "bigbasket": 170, "amazon_fresh": 178, "kpn": 155, "country_delight": 165}
+        "spread": {"blinkit": 195, "zepto": 190, "instamart": 199, "kpn": 155}
     },
     "banana": {
         "unit": "1 kg (Robusta)",
         "category": "produce",
         "base": 45,
-        "spread": {"blinkit": 50, "zepto": 48, "instamart": 52, "flipkart_minutes": 44, "bigbasket": 42, "amazon_fresh": 45, "kpn": 35, "country_delight": 38}
+        "spread": {"blinkit": 50, "zepto": 48, "instamart": 52, "kpn": 35}
     },
     "coriander": {
         "unit": "100 g",
         "category": "produce",
         "base": 15,
-        "spread": {"blinkit": 18, "zepto": 16, "instamart": 19, "flipkart_minutes": 14, "bigbasket": 15, "amazon_fresh": 16, "kpn": 10, "country_delight": 12}
+        "spread": {"blinkit": 18, "zepto": 16, "instamart": 19, "kpn": 10}
     },
     "ginger": {
         "unit": "250 g",
         "category": "produce",
         "base": 35,
-        "spread": {"blinkit": 40, "zepto": 38, "instamart": 42, "flipkart_minutes": 34, "bigbasket": 35, "amazon_fresh": 36, "kpn": 28, "country_delight": 30}
+        "spread": {"blinkit": 40, "zepto": 38, "instamart": 42, "kpn": 28}
     }
 }
 
@@ -197,11 +197,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         all_stores = ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"]
         for s_id in all_stores:
-            if s_id in loc["serviceable_stores"]:
-                stock_status[s_id] = "in_stock"
-                in_stock_prices[s_id] = base_prices.get(s_id, 50)
-            else:
+            if s_id not in loc["serviceable_stores"]:
                 stock_status[s_id] = "out_of_stock"
+            elif s_id not in base_prices:
+                stock_status[s_id] = "no_checked_price"
+            else:
+                stock_status[s_id] = "in_stock"
+                in_stock_prices[s_id] = base_prices[s_id]
 
         encoded_q = urllib.parse.quote(query)
         links = {

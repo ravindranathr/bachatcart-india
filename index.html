@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BachatCart India - Compare grocery prices across 8 stores</title>
+  <title>BachatCart India - Compare grocery prices across stores</title>
   <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and Country Delight.">
   <meta name="theme-color" content="#8E1B4B">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M4 7a3 3 0 0 1 3-3h11.5a3 3 0 0 1 2.1.9l9.500 9.500a3 3 0 0 1 0 4.200L18.600 30.100a3 3 0 0 1-4.200 0L4.900 20.600A3 3 0 0 1 4 18.500Z' fill='%238E1B4B'/%3E%3Ccircle cx='10.500' cy='10.500' r='2.400' fill='%23fff'/%3E%3C/svg%3E">
@@ -497,11 +497,7 @@
           blinkit: 45,
           zepto: 43,
           instamart: 47,
-          flipkart_minutes: 41,
-          bigbasket: 42,
-          amazon_fresh: 44,
-          kpn: 35, // Champion produce
-          country_delight: 38
+          kpn: 35 // Champion produce
         }
       },
       {
@@ -515,11 +511,7 @@
           blinkit: 35,
           zepto: 33,
           instamart: 37,
-          flipkart_minutes: 31,
-          bigbasket: 32,
-          amazon_fresh: 34,
-          kpn: 26, // Farm fresh lowest
-          country_delight: 30
+          kpn: 26 // Farm fresh lowest
         }
       },
       {
@@ -533,11 +525,7 @@
           blinkit: 25,
           zepto: 23,
           instamart: 26,
-          flipkart_minutes: 21,
-          bigbasket: 22,
-          amazon_fresh: 24,
-          kpn: 18,
-          country_delight: 20
+          kpn: 18
         }
       },
       {
@@ -551,11 +539,7 @@
           blinkit: 56,
           zepto: 56,
           instamart: 56,
-          flipkart_minutes: 55,
-          bigbasket: 56,
-          amazon_fresh: 56,
-          kpn: 56,
-          country_delight: 53 // Dairy club advantage
+          kpn: 56
         }
       },
       {
@@ -569,11 +553,7 @@
           blinkit: 31,
           zepto: 31,
           instamart: 31,
-          flipkart_minutes: 30,
-          bigbasket: 31,
-          amazon_fresh: 31,
-          kpn: 31,
-          country_delight: 30
+          kpn: 31
         }
       },
       {
@@ -587,11 +567,7 @@
           blinkit: 47,
           zepto: 48,
           instamart: 48,
-          flipkart_minutes: 46,
-          bigbasket: 45,
-          amazon_fresh: 47,
-          kpn: 45,
-          country_delight: 41 // Direct farm dairy pricing
+          kpn: 45
         }
       },
       {
@@ -605,11 +581,7 @@
           blinkit: 313,
           zepto: 319,
           instamart: 317,
-          flipkart_minutes: 282, // Heavy staple discount
-          bigbasket: 289,
-          amazon_fresh: 286,
-          kpn: 307,
-          country_delight: 301
+          kpn: 307
         }
       },
       {
@@ -623,11 +595,7 @@
           blinkit: 435,
           zepto: 440,
           instamart: 445,
-          flipkart_minutes: 399,
-          bigbasket: 410,
-          amazon_fresh: 395, // Bulk staple champion
-          kpn: 430,
-          country_delight: 425
+          kpn: 430
         }
       },
       {
@@ -641,11 +609,7 @@
           blinkit: 181,
           zepto: 177,
           instamart: 183,
-          flipkart_minutes: 165,
-          bigbasket: 168,
-          amazon_fresh: 166,
-          kpn: 176,
-          country_delight: 173
+          kpn: 176
         }
       },
       {
@@ -659,11 +623,7 @@
           blinkit: 96,
           zepto: 94,
           instamart: 98,
-          flipkart_minutes: 89,
-          bigbasket: 90,
-          amazon_fresh: 92,
-          kpn: 84,
-          country_delight: 82 // Country delight eggs discount
+          kpn: 84
         }
       },
       {
@@ -677,11 +637,7 @@
           blinkit: 65,
           zepto: 62,
           instamart: 68,
-          flipkart_minutes: 59,
-          bigbasket: 60,
-          amazon_fresh: 64,
-          kpn: 48, // KPN direct Tamil Nadu pollachi source
-          country_delight: 52
+          kpn: 48 // KPN direct Tamil Nadu pollachi source
         }
       },
       {
@@ -695,11 +651,7 @@
           blinkit: 31,
           zepto: 31,
           instamart: 31,
-          flipkart_minutes: 27,
-          bigbasket: 28,
-          amazon_fresh: 28,
-          kpn: 31,
-          country_delight: 30
+          kpn: 31
         }
       }
     ];
@@ -832,6 +784,16 @@
       return true;
     }
 
+    // Whether anyone has checked at least some of this store's prices
+    function hasCheckedPrices(storeId) {
+      return CATALOG.some(item => !item.isPlaceholder && item.prices[storeId] !== undefined);
+    }
+
+    // A store with no checked prices is still listed, but must never be called the cheapest
+    function isStoreCompared(storeId, itemId = null) {
+      return isStoreInStockForPincode(storeId, itemId) && hasCheckedPrices(storeId);
+    }
+
     function updatePincodeLocation(newPin) {
       const cleaned = String(newPin || '').trim();
       if (!/^\d{6}$/.test(cleaned)) {
@@ -849,10 +811,10 @@
     // ==========================================
     
     // Calculates total cost for a specific store given a set of items: [{ itemId, qty }]
-    // Returns null if the store cannot supply every item: a missing price must never count as free.
+    // Returns null if the store has no price for an item: a missing price must never count as free.
     function calculateStoreBasketCost(storeId, items) {
       const store = STORES[storeId];
-      if (!store || !store.active || !isStoreInStockForPincode(storeId)) return null;
+      if (!store || !isStoreCompared(storeId)) return null;
 
       let itemsSubtotal = 0;
       let itemCount = 0;
@@ -918,7 +880,7 @@
     // Combinatorial 2-Store Split Engine (Bachat Jugaad)
     // Finds the cheapest way to divide the basket between any pair of active stores, all fees included.
     function computeSmartSplitArbitrage() {
-      const activeStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k));
+      const activeStores = Object.keys(STORES).filter(k => isStoreCompared(k));
       if (activeStores.length < 2 || basket.length === 0) return null;
 
       let bestSplit = null;
@@ -1052,7 +1014,7 @@
     // Prices for one product at the ticked stores that serve this PIN, cheapest first
     function rankedPrices(item) {
       return Object.keys(STORES)
-        .filter(id => isStoreInStockForPincode(id, item.id) && item.prices[id] !== undefined)
+        .filter(id => isStoreCompared(id, item.id) && item.prices[id] !== undefined)
         .map(id => ({ store: STORES[id], price: item.prices[id] }))
         .sort((a, b) => a.price - b.price);
     }
@@ -1066,7 +1028,7 @@
 
       const offer = cheapest
         ? `<b>${rupees(cheapest.price)}</b><span>${item.isPlaceholder ? 'placeholder price' : `at ${cheapest.store.name}`}</span>`
-        : `<span>No ticked store delivers this to ${currentPincode}</span>`;
+        : '<span>No checked price at your ticked stores</span>';
 
       return `
         <div class="tile">
@@ -1118,7 +1080,7 @@
     }
 
     // Decides which orders to show: one store, or two when that is cheaper and asked for.
-    // If no single store sells everything, two stores are the only way to fill the basket.
+    // If no single store has a price for everything, two stores are the only way to fill the basket.
     function basketPlan() {
       const lines = basket
         .map(line => ({ ...line, catalogItem: CATALOG.find(item => item.id === line.itemId) }))
@@ -1173,10 +1135,10 @@
     }
 
     function planNote({ one, split, useSplit }) {
-      const anyStore = Object.keys(STORES).some(id => isStoreInStockForPincode(id));
+      const anyStore = Object.keys(STORES).some(id => isStoreCompared(id));
       if (!anyStore) return 'Tick at least one store in the list of stores to see prices.';
-      if (!one && !split) return 'No store, or pair of stores, has everything in this basket.';
-      if (!one) return 'No single store has everything, so this basket needs two.';
+      if (!one && !split) return 'No store, or pair of stores, has a checked price for everything in this basket.';
+      if (!one) return 'No single store has a checked price for everything, so this basket needs two.';
       if (!split) return 'One store is the cheapest way to buy this basket.';
       const extra = rupees(one.total - split.combinedTotal);
       return useSplit ? `You save ${extra} more, with two deliveries.` : `Two stores would save ${extra} more, with two deliveries.`;
@@ -1234,7 +1196,7 @@
 
       const row = (store, className, details, total) => `
         <tr class="${className}">
-          <th scope="row"><label><input type="checkbox" data-focus="store-${store.id}" ${store.active ? 'checked' : ''} onchange="toggleStore('${store.id}')">${storeMark(store)}<span><b>${store.name}</b><small>${store.deliveryTime}</small></span></label></th>
+          <th scope="row"><label><input type="checkbox" data-focus="store-${store.id}" ${!hasCheckedPrices(store.id) ? 'disabled' : store.active ? 'checked' : ''} onchange="toggleStore('${store.id}')">${storeMark(store)}<span><b>${store.name}</b><small>${store.deliveryTime}</small></span></label></th>
           ${details}
           <td>${total}</td>
         </tr>`;
@@ -1250,7 +1212,7 @@
 
       const isPriced = id => rankings.some(cost => cost.storeId === id);
       const unpriced = currentPincodeData.serviceableStores.filter(id => !isPriced(id)).map(id => {
-        const reason = !STORES[id].active ? 'Not compared' : isEmpty ? '' : 'Missing an item';
+        const reason = !hasCheckedPrices(id) ? 'Prices not checked' : !STORES[id].active ? 'Not compared' : isEmpty ? '' : 'Some items not priced';
         return row(STORES[id], '', '<td class="detail"></td><td class="detail"></td><td class="detail"></td>', `<div class="total none">${reason}</div>`);
       });
 
@@ -1405,16 +1367,16 @@
 
     // Hand-entered baseline prices, used without the python backend, e.g. on static GitHub Pages
     const CLIENT_MARKET_HEURISTICS = {
-      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 317, spread: { blinkit: 323, zepto: 325, instamart: 323, flipkart_minutes: 309, bigbasket: 313, amazon_fresh: 311, kpn: 317, country_delight: 305 } },
-      "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, flipkart_minutes: 88, bigbasket: 89, amazon_fresh: 90, kpn: 86, country_delight: 82 } },
-      "curd": { unit: "400 g", category: "dairy", emoji: "🥛", base: 40, spread: { blinkit: 42, zepto: 42, instamart: 42, flipkart_minutes: 38, bigbasket: 40, amazon_fresh: 40, kpn: 39, country_delight: 36 } },
-      "ghee": { unit: "1 L", category: "dairy", emoji: "🫙", base: 650, spread: { blinkit: 670, zepto: 665, instamart: 675, flipkart_minutes: 620, bigbasket: 630, amazon_fresh: 625, kpn: 645, country_delight: 599 } },
-      "maggi": { unit: "840 g (Pack of 12)", category: "staples", emoji: "🍜", base: 168, spread: { blinkit: 168, zepto: 165, instamart: 170, flipkart_minutes: 149, bigbasket: 154, amazon_fresh: 150, kpn: 168, country_delight: 165 } },
-      "bread": { unit: "400 g", category: "staples", emoji: "🍞", base: 45, spread: { blinkit: 45, zepto: 45, instamart: 48, flipkart_minutes: 42, bigbasket: 44, amazon_fresh: 44, kpn: 42, country_delight: 40 } },
-      "apple": { unit: "1 kg (Royal Gala)", category: "produce", emoji: "🍎", base: 180, spread: { blinkit: 195, zepto: 190, instamart: 199, flipkart_minutes: 175, bigbasket: 170, amazon_fresh: 178, kpn: 155, country_delight: 165 } },
-      "banana": { unit: "1 kg (Robusta)", category: "produce", emoji: "🍌", base: 45, spread: { blinkit: 50, zepto: 48, instamart: 52, flipkart_minutes: 44, bigbasket: 42, amazon_fresh: 45, kpn: 35, country_delight: 38 } },
-      "coriander": { unit: "100 g", category: "produce", emoji: "🌿", base: 15, spread: { blinkit: 18, zepto: 16, instamart: 19, flipkart_minutes: 14, bigbasket: 15, amazon_fresh: 16, kpn: 10, country_delight: 12 } },
-      "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, flipkart_minutes: 34, bigbasket: 35, amazon_fresh: 36, kpn: 28, country_delight: 30 } }
+      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 317, spread: { blinkit: 323, zepto: 325, instamart: 323, kpn: 317 } },
+      "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, kpn: 86 } },
+      "curd": { unit: "400 g", category: "dairy", emoji: "🥛", base: 40, spread: { blinkit: 42, zepto: 42, instamart: 42, kpn: 39 } },
+      "ghee": { unit: "1 L", category: "dairy", emoji: "🫙", base: 650, spread: { blinkit: 670, zepto: 665, instamart: 675, kpn: 645 } },
+      "maggi": { unit: "840 g (Pack of 12)", category: "staples", emoji: "🍜", base: 168, spread: { blinkit: 168, zepto: 165, instamart: 170, kpn: 168 } },
+      "bread": { unit: "400 g", category: "staples", emoji: "🍞", base: 45, spread: { blinkit: 45, zepto: 45, instamart: 48, kpn: 42 } },
+      "apple": { unit: "1 kg (Royal Gala)", category: "produce", emoji: "🍎", base: 180, spread: { blinkit: 195, zepto: 190, instamart: 199, kpn: 155 } },
+      "banana": { unit: "1 kg (Robusta)", category: "produce", emoji: "🍌", base: 45, spread: { blinkit: 50, zepto: 48, instamart: 52, kpn: 35 } },
+      "coriander": { unit: "100 g", category: "produce", emoji: "🌿", base: 15, spread: { blinkit: 18, zepto: 16, instamart: 19, kpn: 10 } },
+      "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, kpn: 28 } }
     };
 
     // The product is the last word: "amul butter" is butter, "butter chicken" is not
@@ -1593,7 +1555,7 @@
 
       let verdict;
       if (!cheapest) {
-        verdict = `No ticked store delivers ${item.name} to PIN ${currentPincode}.`;
+        verdict = `None of your ticked stores has a checked price for ${item.name}.`;
       } else if (item.isPlaceholder) {
         verdict = `No price data for ${item.name} yet. These figures are placeholders, so check each store for its actual price.`;
       } else {
@@ -1603,11 +1565,12 @@
       }
 
       setText('voice-matched-title', `${item.name} (${item.unit})`);
-      setText('live-scan-status-badge', !cheapest ? 'Not available' : item.isPlaceholder ? 'Placeholder prices' : 'Estimated prices');
+      setText('live-scan-status-badge', !cheapest ? 'No checked price' : item.isPlaceholder ? 'Placeholder prices' : 'Estimated prices');
       setText('voice-spoken-verdict', verdict);
       document.getElementById('compare-picture').innerHTML = picture(item);
 
       const list = document.getElementById('voice-store-prices-grid');
+      const openLink = store => `<a href="${escapeHtml(generateStoreSearchUrl(store.id, item.name))}" target="_blank" rel="noopener noreferrer" aria-label="See ${escapeHtml(item.name)} at ${store.name}">Open</a>`;
       list.innerHTML = '';
       ranked.forEach(({ store, price }) => {
         const more = price - cheapest.price;
@@ -1618,9 +1581,18 @@
           ${storeMark(store)}
           <div>${store.name}<small>${note}</small></div>
           <b>${rupees(price)}</b>
-          <a href="${escapeHtml(generateStoreSearchUrl(store.id, item.name))}" target="_blank" rel="noopener noreferrer" aria-label="See ${escapeHtml(item.name)} at ${store.name}">Open</a>`;
+          ${openLink(store)}`;
         list.appendChild(row);
       });
+
+      // The other stores may well sell it, so they get a link to go and look
+      Object.values(STORES)
+        .filter(store => isStoreInStockForPincode(store.id, item.id) && !ranked.some(offer => offer.store === store))
+        .forEach(store => {
+          const row = document.createElement('li');
+          row.innerHTML = `${storeMark(store)}<div>${store.name}<small>No checked price</small></div>${openLink(store)}`;
+          list.appendChild(row);
+        });
       return verdict;
     }
 

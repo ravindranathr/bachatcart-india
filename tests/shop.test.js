@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadApp } = require('./load-app.js');
+const { loadApp, SAMPLE_PRICES } = require('./load-app.js');
 
 const root = path.join(__dirname, '..');
 // Renders into empty containers, as the test DOM does not clear children when innerHTML is reset
@@ -54,48 +54,80 @@ test('a typed product that is not in the catalog gets a card, labelled as a plac
 });
 
 test('a product card shows the cheapest store and the most it can save', () => {
-  const cards = redraw(loadApp(), 'renderApp()')('catalog-cards-grid');
+  const cards = redraw(loadApp(), `${SAMPLE_PRICES} renderApp()`)('catalog-cards-grid');
   const onion = cards.find(card => card.includes('Nashik Red Onions'));
-  assert.match(onion, /₹35/);
+  assert.match(onion, /₹210/);
   assert.match(onion, /at KPN Farm Fresh/);
-  assert.match(onion, /Save up to ₹12/);
-  assert.match(onion, /Compare 8 stores/);
+  assert.match(onion, /Save up to ₹90/);
+  assert.match(onion, /Compare 2 stores/);
 });
 
 test('the basket shows the cheapest single store, then the split when asked', () => {
   const app = loadApp();
-  const one = redraw(app, 'renderApp()')('basket-items-list');
+  const one = redraw(app, `${SAMPLE_PRICES} renderApp()`)('basket-items-list');
   assert.equal(one.length, 1);
-  assert.match(one[0], /Country Delight/);
-  assert.equal(app.element('basket-total-cost').textContent, '₹557');
-  assert.equal(app.element('plan-two-total').textContent, '₹550');
+  assert.match(one[0], /Blinkit/);
+  assert.equal(app.element('basket-total-cost').textContent, '₹530');
+  assert.equal(app.element('plan-two-total').textContent, '₹450');
 
   const two = redraw(app, 'chooseTwoStores(true)')('basket-items-list');
   assert.equal(two.length, 2);
-  assert.match(two[0], /Flipkart Minutes[\s\S]*Aashirvaad/);
-  assert.match(two[1], /Country Delight[\s\S]*Nashik/);
-  assert.equal(app.element('basket-total-cost').textContent, '₹550');
+  assert.match(two[0], /Blinkit[\s\S]*Tomatoes/);
+  assert.match(two[1], /KPN Farm Fresh[\s\S]*Nashik/);
+  assert.equal(app.element('basket-total-cost').textContent, '₹450');
+});
+
+const UNCHECKED_STORES = { flipkart_minutes: 'Flipkart Minutes', bigbasket: 'BigBasket', amazon_fresh: 'Amazon Fresh', country_delight: 'Country Delight' };
+
+test('a store whose prices nobody has checked is listed but never recommended', async () => {
+  const app = loadApp();
+  await app.search('shampoo');  // its placeholder figures cover every store
+  for (const code of ['renderApp()', 'basket = []; addSpotlightItemToBasket()', "basket.push({ itemId: 'onion_1kg', qty: 1 }); renderApp()"]) {
+    app.run(code);
+    const { rankings, split } = app.run('({ rankings: computeAllStoreRankings().map(r => r.storeId), split: computeSmartSplitArbitrage() })');
+    assert.ok(rankings.length > 0, code);
+    const recommended = [...rankings, ...(split ? [split.storeA.id, split.storeB.id] : [])];
+    for (const [id, name] of Object.entries(UNCHECKED_STORES)) {
+      assert.ok(!recommended.includes(id), `${id} after ${code}`);
+      assert.match(app.element('store-rankings-list').innerHTML, new RegExp(`disabled[^]*?${name}</b>[^]*?Prices not checked`), name);
+    }
+  }
+});
+
+test('comparing a product links to stores with no checked price, without inventing one', () => {
+  const app = loadApp();
+  app.element('voice-store-prices-grid').children.length = 0;
+  app.run(`${SAMPLE_PRICES} compareStores('onion_1kg')`);
+  const rows = app.element('voice-store-prices-grid').children.map(row => row.innerHTML);
+  assert.equal(rows.length, 8);
+  const countryDelight = rows.find(row => row.includes('Country Delight'));
+  assert.match(countryDelight, /No checked price/);
+  assert.match(countryDelight, /href="https:\/\/countrydelight\.in\/products"/);
+  assert.doesNotMatch(countryDelight, /₹/);
+  assert.ok(rows.findIndex(row => row.includes('No checked price')) >= 2, 'priced stores come first');
 });
 
 test('two stores are not offered when they cost more', () => {
   const app = loadApp();
-  app.run('basket = [{ itemId: "tomato_1kg", qty: 1 }, { itemId: "onion_1kg", qty: 1 }]; chooseTwoStores(true)');
+  app.run(`${SAMPLE_PRICES} CATALOG[0].prices.kpn = 289; chooseTwoStores(true)`);
+  assert.equal(app.run('basketPlan().useSplit'), true);
+  app.run('CATALOG[0].prices.kpn = 290; chooseTwoStores(true)');
   assert.equal(app.run('basketPlan().useSplit'), false);
   assert.equal(app.element('plan-two-total').textContent, 'No saving');
 });
 
 test('a basket no single store can fill is split over two', () => {
   const app = loadApp();
-  app.run(`for (const id of Object.keys(STORES)) delete CATALOG[id === 'kpn' ? 1 : 0].prices[id];
-    basket = [{ itemId: "onion_1kg", qty: 1 }, { itemId: "tomato_1kg", qty: 1 }]; renderApp()`);
+  app.run(`${SAMPLE_PRICES} delete CATALOG[0].prices.blinkit; delete CATALOG[1].prices.kpn; renderApp()`);
   assert.equal(app.run('basketPlan().useSplit'), true);
   assert.match(app.element('plan-note').textContent, /No single store/);
+  assert.match(app.element('store-rankings-list').innerHTML, /KPN Farm Fresh<\/b>[^]*?Some items not priced/);
 });
 
 test('unticking a store leaves it out of the prices and the basket', () => {
   const app = loadApp();
-  const cards = redraw(app, 'toggleStore("kpn")')('catalog-cards-grid');
-  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹38[\s\S]*at Country Delight[\s\S]*Compare 7 stores/);
+  const cards = redraw(app, `${SAMPLE_PRICES} toggleStore("kpn")`)('catalog-cards-grid');
+  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹300[\s\S]*at Blinkit[\s\S]*See the price/);
   assert.match(app.element('store-rankings-list').innerHTML, /Not compared/);
   app.run('toggleStore("kpn")');
   assert.doesNotMatch(app.element('store-rankings-list').innerHTML, /Not compared/);
@@ -121,8 +153,8 @@ test('an empty basket says what to do next', () => {
 
 test('delivery that is not free says how much more would make it free', () => {
   const app = loadApp();
-  const rows = redraw(app, 'basket = [{ itemId: "onion_1kg", qty: 1 }]; renderApp()')('basket-items-list');
-  assert.match(rows[0], /Country Delight[\s\S]*Add ₹161 more for free delivery/);
+  const rows = redraw(app, `${SAMPLE_PRICES} CATALOG[0].prices = { blinkit: 45 }; basket.pop(); renderApp()`)('basket-items-list');
+  assert.match(rows[0], /Blinkit[\s\S]*Add ₹155 more for free delivery/);
 });
 
 test('the stores table lists only stores that serve the PIN code', () => {
@@ -134,13 +166,12 @@ test('the stores table lists only stores that serve the PIN code', () => {
   assert.match(app.element('pincode-location-badge').textContent, /Coimbatore/);
 });
 
-test('Country Delight is compared in every listed city, with its morning delivery', () => {
+test('Country Delight is listed in every city, with its morning delivery', () => {
   const app = loadApp();
   for (const prefix of app.run('Object.keys(PINCODE_DIRECTORY)')) {
     app.run(`updatePincodeLocation("${prefix}001")`);
-    assert.equal(app.run('isStoreInStockForPincode("country_delight", "onion_1kg")'), true, prefix);
+    assert.match(app.element('store-rankings-list').innerHTML, /Country Delight<\/b><small>By 7 AM</, prefix);
   }
-  assert.match(app.element('store-rankings-list').innerHTML, /Country Delight<\/b><small>By 7 AM</);
 });
 
 test('the page says when its prices were last checked', () => {

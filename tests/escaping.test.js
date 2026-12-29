@@ -1,9 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadApp } = require('./load-app.js');
+const { loadApp, SAMPLE_PRICES } = require('./load-app.js');
 
-async function appWithBasketItem(name) {
+async function appWithBasketItem(name, setup = '') {
   const app = loadApp();
+  app.run(setup);
   await app.search(name);
   app.run('addSpotlightItemToBasket()');
   return app;
@@ -19,7 +20,7 @@ test('markup in a product name is shown as text in the basket and catalog', asyn
 });
 
 test('markup in a product name is shown as text when the basket is split over two stores', async () => {
-  const app = await appWithBasketItem('<img src=x onerror=boom()>');
+  const app = await appWithBasketItem('<img src=x onerror=boom()>', SAMPLE_PRICES);
   app.element('basket-items-list').children.length = 0;
   app.run('chooseTwoStores(true)');
   assert.equal(app.element('basket-items-list').children.length, 2);

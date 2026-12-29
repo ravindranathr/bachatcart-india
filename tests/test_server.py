@@ -49,6 +49,11 @@ class PriceApiTest(unittest.TestCase):
         self.assertEqual(self.get("butter")["basis"], "baseline")
         self.assertEqual(self.get("shampoo")["basis"], "placeholder")
 
+    def test_a_store_with_no_checked_price_gets_no_price(self):
+        reply = self.get("butter")
+        self.assertEqual(reply["prices"], reply["all_prices"])
+        self.assertEqual(reply["stock_status"]["country_delight"], "no_checked_price")
+
     def test_reply_has_no_invented_ping_times(self):
         self.assertNotIn("latencies", self.get("butter"))
 
