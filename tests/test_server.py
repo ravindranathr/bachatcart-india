@@ -70,8 +70,11 @@ class PriceApiTest(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_kpn_and_country_delight_links_open_pages_that_exist(self):
+    def test_each_store_link_opens_a_page_that_shows_that_store(self):
         links = self.get("red onion")["links"]
+        self.assertEqual(links["zepto"], "https://www.zepto.com/search?query=red%20onion")
+        self.assertEqual(links["flipkart_minutes"], "https://www.flipkart.com/flipkart-minutes-store")
+        self.assertEqual(links["amazon_fresh"], "https://www.amazon.in/alm/storefront?almBrandId=ctnow")
         self.assertEqual(links["kpn"], "https://www.kpnfresh.com/search?q=red%20onion")
         self.assertEqual(links["country_delight"], "https://countrydelight.in/products")
 

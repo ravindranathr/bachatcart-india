@@ -206,11 +206,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         encoded_q = urllib.parse.quote(query)
         links = {
             "blinkit": f"https://blinkit.com/s/?q={encoded_q}",
-            "zepto": f"https://www.zepto.com/search?q={encoded_q}",
+            "zepto": f"https://www.zepto.com/search?query={encoded_q}",
             "instamart": f"https://www.swiggy.com/instamart/search?query={encoded_q}",
-            "flipkart_minutes": f"https://www.flipkart.com/search?q={encoded_q}",
+            "flipkart_minutes": "https://www.flipkart.com/flipkart-minutes-store",  # Its search opens the ordinary marketplace
             "bigbasket": f"https://www.bigbasket.com/ps/?q={encoded_q}",
-            "amazon_fresh": f"https://www.amazon.in/s?k={encoded_q}&i=nowstore",
+            "amazon_fresh": "https://www.amazon.in/alm/storefront?almBrandId=ctnow",  # Its search finds nothing for signed-out visitors
             "kpn": f"https://www.kpnfresh.com/search?q={encoded_q}",
             "country_delight": "https://countrydelight.in/products"  # Its search has no address of its own
         }

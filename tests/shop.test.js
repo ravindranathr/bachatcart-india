@@ -156,10 +156,14 @@ test('no milk pouch is listed above the price printed on it', () => {
   }
 });
 
-test('KPN and Country Delight links open pages that exist', () => {
+test('each store link opens a page that shows that store', () => {
   const app = loadApp();
   const link = id => app.run(`generateStoreSearchUrl('${id}', 'red onion')`);
+  assert.equal(link('zepto'), 'https://www.zepto.com/search?query=red%20onion');
   assert.equal(link('kpn'), 'https://www.kpnfresh.com/search?q=red%20onion');
+  // These three have no product search that works without signing in, so they open the store itself
+  assert.equal(link('flipkart_minutes'), 'https://www.flipkart.com/flipkart-minutes-store');
+  assert.equal(link('amazon_fresh'), 'https://www.amazon.in/alm/storefront?almBrandId=ctnow');
   assert.equal(link('country_delight'), 'https://countrydelight.in/products');
   assert.equal(app.run('STORES.kpn.homeUrl'), 'https://www.kpnfresh.com');
 });

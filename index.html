@@ -1427,11 +1427,11 @@
       const q = encodeURIComponent(query);
       switch(storeId) {
         case 'blinkit': return `https://blinkit.com/s/?q=${q}`;
-        case 'zepto': return `https://www.zepto.com/search?q=${q}`;
+        case 'zepto': return `https://www.zepto.com/search?query=${q}`;
         case 'instamart': return `https://www.swiggy.com/instamart/search?query=${q}`;
-        case 'flipkart_minutes': return `https://www.flipkart.com/search?q=${q}`;
+        case 'flipkart_minutes': return 'https://www.flipkart.com/flipkart-minutes-store'; // Its search opens the ordinary marketplace
         case 'bigbasket': return `https://www.bigbasket.com/ps/?q=${q}`;
-        case 'amazon_fresh': return `https://www.amazon.in/s?k=${q}&i=nowstore`;
+        case 'amazon_fresh': return 'https://www.amazon.in/alm/storefront?almBrandId=ctnow'; // Its search finds nothing for signed-out visitors
         case 'kpn': return `https://www.kpnfresh.com/search?q=${q}`;
         case 'country_delight': return 'https://countrydelight.in/products'; // Its search has no address of its own
         default: return `https://www.google.com/search?q=${q}+grocery`;
