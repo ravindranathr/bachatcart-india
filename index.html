@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BachatCart India - Compare grocery prices across 8 stores</title>
-  <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and First Club.">
+  <title>BachatCart India - Compare grocery prices across stores</title>
+  <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and Country Delight.">
   <meta name="theme-color" content="#8E1B4B">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M4 7a3 3 0 0 1 3-3h11.5a3 3 0 0 1 2.1.9l9.500 9.500a3 3 0 0 1 0 4.200L18.600 30.100a3 3 0 0 1-4.200 0L4.900 20.600A3 3 0 0 1 4 18.500Z' fill='%238E1B4B'/%3E%3Ccircle cx='10.500' cy='10.500' r='2.400' fill='%23fff'/%3E%3C/svg%3E">
 
@@ -333,7 +333,7 @@
     <section class="shop" aria-label="Products">
       <div class="intro">
         <h1>Buy your groceries where they cost least</h1>
-        <p class="quiet">Prices are estimates. Check the store before you order.</p>
+        <p class="quiet">Prices are estimates, last checked in December 2026. Check the store before you order.</p>
         <button class="open-paste btn btn-line phone-only" type="button">Paste a list</button>
       </div>
 
@@ -407,7 +407,7 @@
         Coconut: <a href="https://commons.wikimedia.org/wiki/File:Coconut_Drink,_Pangandaran.JPG" target="_blank" rel="noopener">Crisco 1492</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
         Eggs: <a href="https://commons.wikimedia.org/wiki/File:White_eggs_crate.jpg" target="_blank" rel="noopener">Ravi Dwivedi</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
         Tomatoes and potatoes: rawpixel, CC0.
-        Backgrounds removed and brightness adjusted. <a href="images/CREDITS.md">Full list</a>.
+        Backgrounds removed and brightness adjusted; egg tray cut down to 12. <a href="images/CREDITS.md">Full list</a>.
       </details>
     </div>
   </footer>
@@ -452,39 +452,40 @@
     const STORES = {
       blinkit: {
         id: 'blinkit', name: 'Blinkit', mark: 'B', color: '#F8CB46', ink: '#1F1A24', homeUrl: 'https://blinkit.com',
-        deliveryFee: 25, freeDeliveryAbove: 249, handlingFee: 16, bagFee: 5, deliveryTime: '10 to 12 min', active: true
+        deliveryFee: 35, freeDeliveryAbove: 199, handlingFee: 13, bagFee: 5, deliveryTime: '10 to 12 min', active: true
       },
       zepto: {
         id: 'zepto', name: 'Zepto', mark: 'Z', color: '#7C3AED', ink: '#FFFFFF', homeUrl: 'https://www.zepto.com',
-        deliveryFee: 30, freeDeliveryAbove: 249, handlingFee: 10, bagFee: 5, deliveryTime: '10 min', active: true
+        deliveryFee: 30, freeDeliveryAbove: 199, handlingFee: 13, bagFee: 5, deliveryTime: '10 min', active: true
       },
       instamart: {
         id: 'instamart', name: 'Swiggy Instamart', mark: 'SI', color: '#FC8019', ink: '#1F1A24', homeUrl: 'https://www.swiggy.com/instamart',
-        deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 6, bagFee: 9, deliveryTime: '12 to 15 min', active: true
+        deliveryFee: 36, freeDeliveryAbove: 199, handlingFee: 14, bagFee: 9, deliveryTime: '12 to 15 min', active: true
       },
       flipkart_minutes: {
         id: 'flipkart_minutes', name: 'Flipkart Minutes', mark: 'FM', color: '#1F66DC', ink: '#FFFFFF', homeUrl: 'https://www.flipkart.com',
-        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 7, bagFee: 5, deliveryTime: '10 to 15 min', active: true
+        deliveryFee: 20, freeDeliveryAbove: 99, handlingFee: 7, bagFee: 5, deliveryTime: '10 to 15 min', active: true
       },
       bigbasket: {
         id: 'bigbasket', name: 'BigBasket', mark: 'BB', color: '#84CC16', ink: '#1F1A24', homeUrl: 'https://www.bigbasket.com',
-        deliveryFee: 30, freeDeliveryAbove: 450, handlingFee: 0, bagFee: 6, deliveryTime: '15 to 20 min', active: true
+        deliveryFee: 30, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 6, deliveryTime: '15 to 20 min', active: true
       },
       amazon_fresh: {
         id: 'amazon_fresh', name: 'Amazon Fresh', mark: 'A', color: '#00A8E1', ink: '#1F1A24', homeUrl: 'https://www.amazon.in',
-        deliveryFee: 35, freeDeliveryAbove: 499, handlingFee: 0, bagFee: 0, deliveryTime: 'Same day', active: true
+        deliveryFee: 35, freeDeliveryAbove: 149, handlingFee: 0, bagFee: 0, deliveryTime: 'Same day', active: true
       },
       kpn: {
-        id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://kpnfarmfresh.com',
-        deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 0, bagFee: 4, deliveryTime: '30 to 45 min', active: true
+        id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://www.kpnfresh.com',
+        deliveryFee: 25, freeDeliveryAbove: 299, minimumOrder: 199, handlingFee: 0, bagFee: 4, deliveryTime: '30 to 45 min', active: true
       },
-      first_club: {
-        id: 'first_club', name: 'First Club', mark: 'FC', color: '#EF4444', ink: '#1F1A24', homeUrl: 'https://www.countrydelight.in',
-        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 0, deliveryTime: 'Morning or 30 min', active: true
+      country_delight: {
+        id: 'country_delight', name: 'Country Delight', mark: 'CD', color: '#EF4444', ink: '#1F1A24', homeUrl: 'https://countrydelight.in',
+        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 0, deliveryTime: 'By 7 AM', active: true
       }
     };
 
-    // 12 Authentic Indian Staples Catalog
+    // Prices read from each store's own search on 29 December 2026. A store is left out of a product
+    // when it did not show the same pack or could not be read, so never fill a gap with a guess.
     const CATALOG = [
       {
         id: 'onion_1kg',
@@ -494,32 +495,22 @@
         image: 'images/products/onion.webp',
         keywords: ['onion', 'onions', 'pyaz', 'kanda', 'red onion'],
         prices: {
-          blinkit: 38,
-          zepto: 36,
-          instamart: 39,
-          flipkart_minutes: 34,
-          bigbasket: 35,
-          amazon_fresh: 37,
-          kpn: 29, // Champion produce
-          first_club: 32
+          blinkit: 42,
+          instamart: 46,
+          kpn: 33
         }
       },
       {
         id: 'tomato_1kg',
-        name: 'Farm Hybrid Tomatoes',
+        name: 'Desi Tomatoes',
         unit: '1 kg',
         category: 'produce',
         image: 'images/products/tomato.webp',
-        keywords: ['tomato', 'tomatoes', 'tamatar', 'hybrid tomato'],
+        keywords: ['tomato', 'tomatoes', 'tamatar', 'tamater', 'desi tomato', 'hybrid tomato'],
         prices: {
-          blinkit: 32,
-          zepto: 30,
-          instamart: 34,
-          flipkart_minutes: 28,
-          bigbasket: 29,
-          amazon_fresh: 31,
-          kpn: 24, // Farm fresh lowest
-          first_club: 27
+          blinkit: 26,
+          instamart: 28,
+          kpn: 26
         }
       },
       {
@@ -530,14 +521,9 @@
         image: 'images/products/potato.webp',
         keywords: ['potato', 'potatoes', 'aloo', 'batata'],
         prices: {
-          blinkit: 30,
-          zepto: 28,
-          instamart: 32,
-          flipkart_minutes: 26,
-          bigbasket: 27,
-          amazon_fresh: 29,
-          kpn: 22,
-          first_club: 25
+          blinkit: 32,
+          instamart: 34,
+          kpn: 35
         }
       },
       {
@@ -546,16 +532,10 @@
         unit: '1 L',
         category: 'dairy',
         image: 'images/products/nandini.webp',
-        keywords: ['nandini', 'milk', 'toned milk', 'doodh', 'nandini milk'],
+        keywords: ['nandini', 'milk', 'toned milk', 'doodh', 'nandini milk', 'nandini blue'],
         prices: {
-          blinkit: 44,
-          zepto: 44,
-          instamart: 44,
-          flipkart_minutes: 43,
-          bigbasket: 44,
-          amazon_fresh: 44,
-          kpn: 44,
-          first_club: 42 // Dairy club advantage
+          blinkit: 54,
+          instamart: 54
         }
       },
       {
@@ -564,52 +544,35 @@
         unit: '500 ml',
         category: 'dairy',
         image: 'images/products/amul.webp',
-        keywords: ['amul', 'taaza', 'amul taaza', 'amul milk'],
+        keywords: ['amul', 'taaza', 'amul taaza', 'amul milk', 'amul doodh'],
         prices: {
-          blinkit: 27,
-          zepto: 27,
-          instamart: 27,
-          flipkart_minutes: 26,
-          bigbasket: 27,
-          amazon_fresh: 27,
-          kpn: 27,
-          first_club: 26
+          blinkit: 30,
+          instamart: 30
         }
       },
       {
-        id: 'cd_cow_milk_1l',
+        id: 'cd_cow_milk_450ml',
         name: 'Country Delight Cow Milk',
-        unit: '1 L',
+        unit: '450 ml',
         category: 'dairy',
         image: 'images/products/cowmilk.webp',
         keywords: ['country delight', 'cow milk', 'cd milk', 'desi milk'],
         prices: {
-          blinkit: 78,
-          zepto: 79,
-          instamart: 80,
-          flipkart_minutes: 76,
-          bigbasket: 75,
-          amazon_fresh: 77,
-          kpn: 75,
-          first_club: 68 // Direct farm dairy pricing
+          blinkit: 49,
+          instamart: 49
         }
       },
       {
         id: 'aashirvaad_atta_5kg',
-        name: 'Aashirvaad Shudh Chakki Atta',
+        name: 'Aashirvaad Superior MP Atta',
         unit: '5 kg',
         category: 'staples',
         image: 'images/products/atta.webp',
-        keywords: ['atta', 'aashirvaad', 'wheat flour', 'chakki atta', 'aashirwad'],
+        keywords: ['atta', 'aashirvaad', 'wheat flour', 'chakki atta', 'shudh chakki atta', 'aashirwad'],
         prices: {
-          blinkit: 265,
-          zepto: 270,
-          instamart: 268,
-          flipkart_minutes: 239, // Heavy staple discount
-          bigbasket: 245,
-          amazon_fresh: 242,
-          kpn: 260,
-          first_club: 255
+          blinkit: 313,
+          instamart: 318,
+          kpn: 315
         }
       },
       {
@@ -620,14 +583,8 @@
         image: 'images/products/rice.webp',
         keywords: ['rice', 'basmati', 'india gate', 'rozzana', 'chawal'],
         prices: {
-          blinkit: 435,
-          zepto: 440,
-          instamart: 445,
-          flipkart_minutes: 399,
-          bigbasket: 410,
-          amazon_fresh: 395, // Bulk staple champion
-          kpn: 430,
-          first_club: 425
+          blinkit: 589,
+          instamart: 591
         }
       },
       {
@@ -638,14 +595,9 @@
         image: 'images/products/oil.webp',
         keywords: ['oil', 'fortune', 'sunflower oil', 'cooking oil', 'tel'],
         prices: {
-          blinkit: 148,
-          zepto: 145,
-          instamart: 150,
-          flipkart_minutes: 135,
-          bigbasket: 138,
-          amazon_fresh: 136,
-          kpn: 144,
-          first_club: 142
+          blinkit: 170,
+          zepto: 167,
+          instamart: 177
         }
       },
       {
@@ -656,14 +608,10 @@
         image: 'images/products/eggs.webp',
         keywords: ['eggs', 'egg', 'anda', 'ande', 'farm eggs', '12 eggs'],
         prices: {
-          blinkit: 96,
-          zepto: 94,
-          instamart: 98,
-          flipkart_minutes: 89,
-          bigbasket: 90,
-          amazon_fresh: 92,
-          kpn: 84,
-          first_club: 82 // Country delight eggs discount
+          blinkit: 123,
+          zepto: 115,
+          instamart: 119,
+          kpn: 105
         }
       },
       {
@@ -672,16 +620,11 @@
         unit: '1 pc',
         category: 'produce',
         image: 'images/products/coconut.webp',
-        keywords: ['coconut', 'tender coconut', 'nariyal', 'elaneer'],
+        keywords: ['coconut', 'tender coconut', 'nariyal', 'nariyal pani', 'elaneer'],
         prices: {
-          blinkit: 65,
-          zepto: 62,
-          instamart: 68,
-          flipkart_minutes: 59,
-          bigbasket: 60,
-          amazon_fresh: 64,
-          kpn: 48, // KPN direct Tamil Nadu pollachi source
-          first_club: 52
+          blinkit: 58,
+          zepto: 58,
+          instamart: 61
         }
       },
       {
@@ -692,14 +635,10 @@
         image: 'images/products/salt.webp',
         keywords: ['salt', 'tata salt', 'namak', 'vacuum salt'],
         prices: {
-          blinkit: 28,
-          zepto: 28,
-          instamart: 28,
-          flipkart_minutes: 24,
-          bigbasket: 25,
-          amazon_fresh: 25,
-          kpn: 28,
-          first_club: 27
+          blinkit: 31,
+          zepto: 31,
+          instamart: 32,
+          kpn: 31
         }
       }
     ];
@@ -711,7 +650,7 @@
       'price rate cost best cheap cheapest lowest low today now near right app store ' +
       'ka ke ki ko kya hai bhav daam kitna kitne ' +
       'kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit ' +
-      'pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
+      'pack packet pkt bag bottle box boxes tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
       'noodle leaves rs x'
     ).split(' '));
 
@@ -726,20 +665,29 @@
         .filter(word => !FILLER_WORDS.has(word));
     }
 
+    // One spelling for a word that people write many ways: "pyaaz", "piyaz" and "pyaj" are all "pyaz"
+    function spellingKey(word) {
+      return word
+        .replace(/w/g, 'v').replace(/j/g, 'z').replace(/th/g, 't')
+        .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/iy/g, 'y')
+        .replace(/(.)\1/g, '$1');
+    }
+
     // Finds the catalog item a query names. Every product word must belong to the item, so
     // "amul butter" is not Amul milk and "coconut oil" is neither coconut nor sunflower oil.
     function findCatalogMatch(query, { allowPartial = false } = {}) {
-      const words = productWords(query);
+      const typedWords = productWords(query);
+      const words = typedWords.map(spellingKey);
       if (words.length === 0) return null;
 
       let bestMatch = null;
       let highestScore = 0;
       CATALOG.forEach(item => {
-        const itemWords = new Set(productWords([item.name, ...item.keywords].join(' ')));
+        const itemWords = new Set(productWords([item.name, ...item.keywords].join(' ')).map(spellingKey));
         if (!words.every(word => itemWords.has(word))) return;
 
         const score = item.keywords.reduce((sum, keyword) => {
-          const keywordWords = productWords(keyword);
+          const keywordWords = productWords(keyword).map(spellingKey);
           const isNamed = keywordWords.length > 0 && keywordWords.every(word => words.includes(word));
           return isNamed ? sum + keyword.length : sum;
         }, 0);
@@ -751,7 +699,7 @@
       if (bestMatch || !allowPartial) return bestMatch;
 
       // As-you-type: "oni" is on its way to "onion"
-      const typed = words.join(' ');
+      const typed = typedWords.join(' ');
       if (typed.length < 3) return null;
       return CATALOG.find(item =>
         [item.name, ...item.keywords].some(text => productWords(text).join(' ').startsWith(typed))
@@ -780,15 +728,15 @@
 
     // PIN Code Directory & City Dark Store Serviceability
     const PINCODE_DIRECTORY = {
-      "560": { city: "Bengaluru", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"] },
-      "110": { city: "New Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Delhi
-      "122": { city: "Gurugram", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "201": { city: "Noida", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Mumbai
-      "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn"] }, // First Club out of stock
-      "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }, // KPN & First Club out of stock
-      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart"] }, // Blinkit, Zepto, FK Minutes unserviceable
-      "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }
+      "560": { city: "Bengaluru", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"] },
+      "110": { city: "New Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock in Delhi
+      "122": { city: "Gurugram", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] },
+      "201": { city: "Noida", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] },
+      "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock in Mumbai
+      "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"] },
+      "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock
+      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart", "flipkart_minutes", "country_delight"] }, // Blinkit, Zepto unserviceable
+      "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }
     };
 
     let currentPincode = "560034";
@@ -824,16 +772,22 @@
         if (storeId === 'kpn' && (currentPincode.startsWith('110') || currentPincode.startsWith('400') || currentPincode.startsWith('500') || currentPincode.startsWith('411'))) {
           return false;
         }
-        // First Club (Country Delight) only delivers in Delhi NCR, Mumbai, Bengaluru
-        if (storeId === 'first_club' && (currentPincode.startsWith('600') || currentPincode.startsWith('641') || currentPincode.startsWith('500'))) {
-          return false;
-        }
-        // Quick commerce not yet servicing Coimbatore 641xxx
-        if (['blinkit', 'zepto', 'flipkart_minutes'].includes(storeId) && currentPincode.startsWith('641')) {
+        // Not yet servicing Coimbatore 641xxx
+        if (['blinkit', 'zepto'].includes(storeId) && currentPincode.startsWith('641')) {
           return false;
         }
       }
       return true;
+    }
+
+    // Whether anyone has checked at least some of this store's prices
+    function hasCheckedPrices(storeId) {
+      return CATALOG.some(item => !item.isPlaceholder && item.prices[storeId] !== undefined);
+    }
+
+    // A store with no checked prices is still listed, but must never be called the cheapest
+    function isStoreCompared(storeId, itemId = null) {
+      return isStoreInStockForPincode(storeId, itemId) && hasCheckedPrices(storeId);
     }
 
     function updatePincodeLocation(newPin) {
@@ -853,10 +807,11 @@
     // ==========================================
     
     // Calculates total cost for a specific store given a set of items: [{ itemId, qty }]
-    // Returns null if the store cannot supply every item: a missing price must never count as free.
+    // Returns null if the store has no price for an item, as a missing price must never count as free,
+    // or if the order is below the store's minimum.
     function calculateStoreBasketCost(storeId, items) {
       const store = STORES[storeId];
-      if (!store || !store.active || !isStoreInStockForPincode(storeId)) return null;
+      if (!store || !isStoreCompared(storeId)) return null;
 
       let itemsSubtotal = 0;
       let itemCount = 0;
@@ -882,6 +837,7 @@
           active: true
         };
       }
+      if (itemsSubtotal < (store.minimumOrder || 0)) return null;
 
       const isFreeDelivery = itemsSubtotal >= store.freeDeliveryAbove;
       const deliveryFee = isFreeDelivery ? 0 : store.deliveryFee;
@@ -922,7 +878,7 @@
     // Combinatorial 2-Store Split Engine (Bachat Jugaad)
     // Finds the cheapest way to divide the basket between any pair of active stores, all fees included.
     function computeSmartSplitArbitrage() {
-      const activeStores = Object.keys(STORES).filter(k => STORES[k].active && isStoreInStockForPincode(k));
+      const activeStores = Object.keys(STORES).filter(k => isStoreCompared(k));
       if (activeStores.length < 2 || basket.length === 0) return null;
 
       let bestSplit = null;
@@ -1000,6 +956,7 @@
       for (const state of states.values()) {
         // Must use both stores to be a real 2-store split
         if (state.countA === 0 || state.countB === 0) continue;
+        if (state.subtotalA < (storeA.minimumOrder || 0) || state.subtotalB < (storeB.minimumOrder || 0)) continue;
         const cost = state.spent
           + (state.subtotalA >= storeA.freeDeliveryAbove ? 0 : storeA.deliveryFee)
           + (state.subtotalB >= storeB.freeDeliveryAbove ? 0 : storeB.deliveryFee);
@@ -1056,7 +1013,7 @@
     // Prices for one product at the ticked stores that serve this PIN, cheapest first
     function rankedPrices(item) {
       return Object.keys(STORES)
-        .filter(id => isStoreInStockForPincode(id, item.id) && item.prices[id] !== undefined)
+        .filter(id => isStoreCompared(id, item.id) && item.prices[id] !== undefined)
         .map(id => ({ store: STORES[id], price: item.prices[id] }))
         .sort((a, b) => a.price - b.price);
     }
@@ -1070,7 +1027,7 @@
 
       const offer = cheapest
         ? `<b>${rupees(cheapest.price)}</b><span>${item.isPlaceholder ? 'placeholder price' : `at ${cheapest.store.name}`}</span>`
-        : `<span>No ticked store delivers this to ${currentPincode}</span>`;
+        : '<span>No checked price at your ticked stores</span>';
 
       return `
         <div class="tile">
@@ -1122,7 +1079,7 @@
     }
 
     // Decides which orders to show: one store, or two when that is cheaper and asked for.
-    // If no single store sells everything, two stores are the only way to fill the basket.
+    // If no single store can take the whole basket, two stores are the only way to fill the basket.
     function basketPlan() {
       const lines = basket
         .map(line => ({ ...line, catalogItem: CATALOG.find(item => item.id === line.itemId) }))
@@ -1177,10 +1134,10 @@
     }
 
     function planNote({ one, split, useSplit }) {
-      const anyStore = Object.keys(STORES).some(id => isStoreInStockForPincode(id));
+      const anyStore = Object.keys(STORES).some(id => isStoreCompared(id));
       if (!anyStore) return 'Tick at least one store in the list of stores to see prices.';
-      if (!one && !split) return 'No store, or pair of stores, has everything in this basket.';
-      if (!one) return 'No single store has everything, so this basket needs two.';
+      if (!one && !split) return 'No store, or pair of stores, can take this whole basket.';
+      if (!one) return 'No single store can take everything, so this basket needs two.';
       if (!split) return 'One store is the cheapest way to buy this basket.';
       const extra = rupees(one.total - split.combinedTotal);
       return useSplit ? `You save ${extra} more, with two deliveries.` : `Two stores would save ${extra} more, with two deliveries.`;
@@ -1238,7 +1195,7 @@
 
       const row = (store, className, details, total) => `
         <tr class="${className}">
-          <th scope="row"><label><input type="checkbox" data-focus="store-${store.id}" ${store.active ? 'checked' : ''} onchange="toggleStore('${store.id}')">${storeMark(store)}<span><b>${store.name}</b><small>${store.deliveryTime}</small></span></label></th>
+          <th scope="row"><label><input type="checkbox" data-focus="store-${store.id}" ${!hasCheckedPrices(store.id) ? 'disabled' : store.active ? 'checked' : ''} onchange="toggleStore('${store.id}')">${storeMark(store)}<span><b>${store.name}</b><small>${store.deliveryTime}</small></span></label></th>
           ${details}
           <td>${total}</td>
         </tr>`;
@@ -1254,7 +1211,11 @@
 
       const isPriced = id => rankings.some(cost => cost.storeId === id);
       const unpriced = currentPincodeData.serviceableStores.filter(id => !isPriced(id)).map(id => {
-        const reason = !STORES[id].active ? 'Not compared' : isEmpty ? '' : 'Missing an item';
+        const isUnpriced = lines.some(line => line.catalogItem.prices[id] === undefined);
+        const reason = !hasCheckedPrices(id) ? 'Prices not checked'
+          : !STORES[id].active ? 'Not compared'
+            : isEmpty ? ''
+              : isUnpriced ? 'Some items not priced' : `Minimum order ${rupees(STORES[id].minimumOrder)}`;
         return row(STORES[id], '', '<td class="detail"></td><td class="detail"></td><td class="detail"></td>', `<div class="total none">${reason}</div>`);
       });
 
@@ -1345,7 +1306,16 @@
         .replace(/\bx\s*(?=\d)/g, ' ').replace(/(\d)\s*x\b/g, '$1 ');  // "x2", "2 x"
 
       const packs = cleaned.match(/(\d+)\s*(packs?|packets?|pkts?|trays?|bags?|bottles?|cartons?|box|boxes)\b/);
-      if (packs) return Math.max(1, parseInt(packs[1], 10));
+      const pack = parseSize(item.unit);
+      if (packs) {
+        const packCount = Math.max(1, parseInt(packs[1], 10));
+        if (!pack || pack.kind !== 'pieces') return packCount;
+        // "1 tray (30)" says how many pieces are in each one
+        const rest = cleaned.replace(packs[0], ' ');
+        const size = parseSize(rest);
+        const pieces = size && size.kind === 'pieces' ? size.amount : Number((rest.match(/\d+/) || [pack.amount])[0]);
+        return Math.max(1, Math.ceil(packCount * pieces / pack.amount));
+      }
 
       const written = parseSize(cleaned);
       const counts = cleaned.replace(SIZE_PATTERN, ' ').split(/[^\w.]+/)
@@ -1354,7 +1324,6 @@
         .filter(n => n > 0 && n <= 100);  // larger bare numbers are not plausible counts
       const count = counts.reduce((product, n) => product * n, 1);
 
-      const pack = parseSize(item.unit);
       let packCount = count;
       if (pack && written && written.kind === pack.kind) {
         packCount = count * written.amount / pack.amount;
@@ -1409,16 +1378,16 @@
 
     // Hand-entered baseline prices, used without the python backend, e.g. on static GitHub Pages
     const CLIENT_MARKET_HEURISTICS = {
-      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 275, spread: { blinkit: 280, zepto: 282, instamart: 280, flipkart_minutes: 268, bigbasket: 272, amazon_fresh: 270, kpn: 275, first_club: 265 } },
-      "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, flipkart_minutes: 88, bigbasket: 89, amazon_fresh: 90, kpn: 86, first_club: 82 } },
-      "curd": { unit: "400 g", category: "dairy", emoji: "🥛", base: 40, spread: { blinkit: 42, zepto: 42, instamart: 42, flipkart_minutes: 38, bigbasket: 40, amazon_fresh: 40, kpn: 39, first_club: 36 } },
-      "ghee": { unit: "1 L", category: "dairy", emoji: "🫙", base: 650, spread: { blinkit: 670, zepto: 665, instamart: 675, flipkart_minutes: 620, bigbasket: 630, amazon_fresh: 625, kpn: 645, first_club: 599 } },
-      "maggi": { unit: "840 g (Pack of 12)", category: "staples", emoji: "🍜", base: 168, spread: { blinkit: 168, zepto: 165, instamart: 170, flipkart_minutes: 149, bigbasket: 154, amazon_fresh: 150, kpn: 168, first_club: 165 } },
-      "bread": { unit: "400 g", category: "staples", emoji: "🍞", base: 45, spread: { blinkit: 45, zepto: 45, instamart: 48, flipkart_minutes: 42, bigbasket: 44, amazon_fresh: 44, kpn: 42, first_club: 40 } },
-      "apple": { unit: "1 kg (Royal Gala)", category: "produce", emoji: "🍎", base: 180, spread: { blinkit: 195, zepto: 190, instamart: 199, flipkart_minutes: 175, bigbasket: 170, amazon_fresh: 178, kpn: 155, first_club: 165 } },
-      "banana": { unit: "1 kg (Robusta)", category: "produce", emoji: "🍌", base: 45, spread: { blinkit: 50, zepto: 48, instamart: 52, flipkart_minutes: 44, bigbasket: 42, amazon_fresh: 45, kpn: 35, first_club: 38 } },
-      "coriander": { unit: "100 g", category: "produce", emoji: "🌿", base: 15, spread: { blinkit: 18, zepto: 16, instamart: 19, flipkart_minutes: 14, bigbasket: 15, amazon_fresh: 16, kpn: 10, first_club: 12 } },
-      "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, flipkart_minutes: 34, bigbasket: 35, amazon_fresh: 36, kpn: 28, first_club: 30 } }
+      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", spread: { zepto: 325, instamart: 325, kpn: 308 } },
+      "paneer": { unit: "200 g (Amul)", category: "dairy", emoji: "🧀", spread: { blinkit: 105, zepto: 105, instamart: 110 } },
+      "curd": { unit: "400 g (Milky Mist)", category: "dairy", emoji: "🥛", spread: { blinkit: 43, kpn: 40 } },
+      "ghee": { unit: "1 L (Nandini)", category: "dairy", emoji: "🫙", spread: { blinkit: 834 } },
+      "maggi": { unit: "420 g (Pack of 6)", category: "staples", emoji: "🍜", spread: { blinkit: 80, kpn: 77 } },
+      "bread": { unit: "400 g (Britannia Milk)", category: "staples", emoji: "🍞", spread: { blinkit: 60, instamart: 60 } },
+      "apple": { unit: "2 pcs (Royal Gala, about 300 g)", category: "produce", emoji: "🍎", spread: { blinkit: 112, instamart: 111, kpn: 102 } },
+      "banana": { unit: "3 pcs", category: "produce", emoji: "🍌", spread: { blinkit: 24, instamart: 25 } },
+      "coriander": { unit: "1 bunch", category: "produce", emoji: "🌿", spread: { blinkit: 14, instamart: 15, kpn: 8 } },
+      "ginger": { unit: "200 g", category: "produce", emoji: "🫚", spread: { blinkit: 28, instamart: 31, kpn: 25 } }
     };
 
     // The product is the last word: "amul butter" is butter, "butter chicken" is not
@@ -1431,13 +1400,13 @@
       const q = encodeURIComponent(query);
       switch(storeId) {
         case 'blinkit': return `https://blinkit.com/s/?q=${q}`;
-        case 'zepto': return `https://www.zepto.com/search?q=${q}`;
+        case 'zepto': return `https://www.zepto.com/search?query=${q}`;
         case 'instamart': return `https://www.swiggy.com/instamart/search?query=${q}`;
-        case 'flipkart_minutes': return `https://www.flipkart.com/search?q=${q}`;
+        case 'flipkart_minutes': return 'https://www.flipkart.com/flipkart-minutes-store'; // Its search opens the ordinary marketplace
         case 'bigbasket': return `https://www.bigbasket.com/ps/?q=${q}`;
-        case 'amazon_fresh': return `https://www.amazon.in/s?k=${q}&i=nowstore`;
-        case 'kpn': return `https://kpnfarmfresh.com/search?q=${q}`;
-        case 'first_club': return `https://www.countrydelight.in/products/search?q=${q}`;
+        case 'amazon_fresh': return 'https://www.amazon.in/alm/storefront?almBrandId=ctnow'; // Its search finds nothing for signed-out visitors
+        case 'kpn': return `https://www.kpnfresh.com/search?q=${q}`;
+        case 'country_delight': return 'https://countrydelight.in/products'; // Its search has no address of its own
         default: return `https://www.google.com/search?q=${q}+grocery`;
       }
     }
@@ -1462,7 +1431,7 @@
         bigbasket: Math.round(base * 0.97),
         amazon_fresh: Math.round(base * (category === 'staples' ? 0.95 : 1.02)),
         kpn: Math.round(base * (category === 'produce' ? 0.85 : 1.04)),
-        first_club: Math.round(base * (category === 'dairy' ? 0.88 : 0.96)),
+        country_delight: Math.round(base * (category === 'dairy' ? 0.88 : 0.96)),
       };
       return { prices, unit: '1 pack', emoji, category, isPlaceholder: true };
     }
@@ -1514,7 +1483,8 @@
       const typed = productWords(text);
       return CATALOG.filter(item => {
         const itemWords = productWords([item.name, ...item.keywords].join(' '));
-        return typed.every(word => itemWords.some(itemWord => itemWord.startsWith(word)));
+        return typed.every(word => itemWords.some(itemWord =>
+          itemWord.startsWith(word) || spellingKey(itemWord) === spellingKey(word)));
       });
     }
 
@@ -1597,7 +1567,7 @@
 
       let verdict;
       if (!cheapest) {
-        verdict = `No ticked store delivers ${item.name} to PIN ${currentPincode}.`;
+        verdict = `None of your ticked stores has a checked price for ${item.name}.`;
       } else if (item.isPlaceholder) {
         verdict = `No price data for ${item.name} yet. These figures are placeholders, so check each store for its actual price.`;
       } else {
@@ -1607,11 +1577,12 @@
       }
 
       setText('voice-matched-title', `${item.name} (${item.unit})`);
-      setText('live-scan-status-badge', !cheapest ? 'Not available' : item.isPlaceholder ? 'Placeholder prices' : 'Estimated prices');
+      setText('live-scan-status-badge', !cheapest ? 'No checked price' : item.isPlaceholder ? 'Placeholder prices' : 'Estimated prices');
       setText('voice-spoken-verdict', verdict);
       document.getElementById('compare-picture').innerHTML = picture(item);
 
       const list = document.getElementById('voice-store-prices-grid');
+      const openLink = store => `<a href="${escapeHtml(generateStoreSearchUrl(store.id, item.name))}" target="_blank" rel="noopener noreferrer" aria-label="See ${escapeHtml(item.name)} at ${store.name}">Open</a>`;
       list.innerHTML = '';
       ranked.forEach(({ store, price }) => {
         const more = price - cheapest.price;
@@ -1622,9 +1593,18 @@
           ${storeMark(store)}
           <div>${store.name}<small>${note}</small></div>
           <b>${rupees(price)}</b>
-          <a href="${escapeHtml(generateStoreSearchUrl(store.id, item.name))}" target="_blank" rel="noopener noreferrer" aria-label="See ${escapeHtml(item.name)} at ${store.name}">Open</a>`;
+          ${openLink(store)}`;
         list.appendChild(row);
       });
+
+      // The other stores may well sell it, so they get a link to go and look
+      Object.values(STORES)
+        .filter(store => isStoreInStockForPincode(store.id, item.id) && !ranked.some(offer => offer.store === store))
+        .forEach(store => {
+          const row = document.createElement('li');
+          row.innerHTML = `${storeMark(store)}<div>${store.name}<small>No checked price</small></div>${openLink(store)}`;
+          list.appendChild(row);
+        });
       return verdict;
     }
 

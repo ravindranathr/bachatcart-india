@@ -60,4 +60,13 @@ function loadApp({ fetchImpl = async () => { throw new Error('offline'); } } = {
   };
 }
 
-module.exports = { loadApp };
+// Two products at round prices and one set of fees, so these tests do not change when real prices do.
+// One store: Blinkit 530, KPN 550. Two stores: onions at KPN 220 and tomatoes at Blinkit 230 is 450.
+const SAMPLE_PRICES = `
+  for (const store of Object.values(STORES)) Object.assign(store, { deliveryFee: 30, freeDeliveryAbove: 200, handlingFee: 10, bagFee: 0 });
+  CATALOG.forEach(item => { item.prices = {}; });
+  CATALOG[0].prices = { blinkit: 300, kpn: 210 };
+  CATALOG[1].prices = { blinkit: 220, kpn: 330 };
+  basket = [{ itemId: 'onion_1kg', qty: 1 }, { itemId: 'tomato_1kg', qty: 1 }];`;
+
+module.exports = { loadApp, SAMPLE_PRICES };

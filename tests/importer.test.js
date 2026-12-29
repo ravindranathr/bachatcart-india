@@ -29,6 +29,27 @@ for (const [line, itemId, qty] of [
   ['15 eggs', 'eggs_12pcs', 2],
   ['2 dozen eggs', 'eggs_12pcs', 2],
   ['2 packs eggs', 'eggs_12pcs', 2],
+  ['ande 1 tray (30)', 'eggs_12pcs', 3],
+  ['1 tray of 30 eggs', 'eggs_12pcs', 3],
+  ['2 boxes eggs 1 dozen', 'eggs_12pcs', 2],
+  // The same word spelled other ways
+  ['pyaaz 1kg', 'onion_1kg', 1],
+  ['piyaz 2kg', 'onion_1kg', 2],
+  ['pyaj 1kg', 'onion_1kg', 1],
+  ['aalu 2kg', 'potato_1kg', 2],
+  ['aaloo 1kg', 'potato_1kg', 1],
+  ['tomatto 1kg', 'tomato_1kg', 1],
+  ['tamaatar 1kg', 'tomato_1kg', 1],
+  ['tamater 1kg', 'tomato_1kg', 1],
+  ['aashirvad atta 5 kg', 'aashirvaad_atta_5kg', 1],
+  ['ashirwad aata 10kg', 'aashirvaad_atta_5kg', 2],
+  ['basmathi rice 5kg', 'india_gate_rice_5kg', 1],
+  ['chaval 5kg', 'india_gate_rice_5kg', 1],
+  ['dudh 2 litre', 'nandini_milk_1l', 2],
+  // Other names for the same product
+  ['amul doodh 1L', 'amul_milk_500ml', 2],
+  ['nandini blue packet 1L x 3', 'nandini_milk_1l', 3],
+  ['nariyal pani 2', 'tender_coconut_1pc', 2],
   // Numbers that are not quantities
   ['2. onion 1kg', 'onion_1kg', 1],
   ['onion 1kg ₹40', 'onion_1kg', 1],
@@ -48,6 +69,12 @@ test('lines that match nothing are reported, not swapped for a lookalike', () =>
     items: [{ itemId: 'onion_1kg', qty: 1 }],
     unmatched: ['1 eggplant', 'Amul Butter 500g'],
   });
+});
+
+test('forgiving spelling does not turn one product into another', () => {
+  const lookalikes = ['til ka tel 1L', 'aloo bhujia', 'pyaz kachori', 'coconut oil 500ml', 'mustard oil 1L', 'badam doodh', 'brown bread',
+    'tomato ketchup', 'sona masoori rice 5kg', 'oats 1kg', 'tea 250g', 'methi', 'black salt', 'amul ghee', 'nandini curd', 'blue pen'];
+  assert.deepEqual(parse(lookalikes.join('\n')), { items: [], unmatched: lookalikes });
 });
 
 test('importing tells the shopper which lines were skipped', () => {

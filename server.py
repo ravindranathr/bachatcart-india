@@ -14,62 +14,52 @@ MARKET_HEURISTICS = {
     "butter": {
         "unit": "500 g",
         "category": "dairy",
-        "base": 275,
-        "spread": {"blinkit": 280, "zepto": 282, "instamart": 280, "flipkart_minutes": 268, "bigbasket": 272, "amazon_fresh": 270, "kpn": 275, "first_club": 265}
+        "spread": {"zepto": 325, "instamart": 325, "kpn": 308}
     },
     "paneer": {
-        "unit": "200 g",
+        "unit": "200 g (Amul)",
         "category": "dairy",
-        "base": 90,
-        "spread": {"blinkit": 95, "zepto": 94, "instamart": 96, "flipkart_minutes": 88, "bigbasket": 89, "amazon_fresh": 90, "kpn": 86, "first_club": 82}
+        "spread": {"blinkit": 105, "zepto": 105, "instamart": 110}
     },
     "curd": {
-        "unit": "400 g",
+        "unit": "400 g (Milky Mist)",
         "category": "dairy",
-        "base": 40,
-        "spread": {"blinkit": 42, "zepto": 42, "instamart": 42, "flipkart_minutes": 38, "bigbasket": 40, "amazon_fresh": 40, "kpn": 39, "first_club": 36}
+        "spread": {"blinkit": 43, "kpn": 40}
     },
     "ghee": {
-        "unit": "1 L",
+        "unit": "1 L (Nandini)",
         "category": "dairy",
-        "base": 650,
-        "spread": {"blinkit": 670, "zepto": 665, "instamart": 675, "flipkart_minutes": 620, "bigbasket": 630, "amazon_fresh": 625, "kpn": 645, "first_club": 599}
+        "spread": {"blinkit": 834}
     },
     "maggi": {
-        "unit": "840 g (Pack of 12)",
+        "unit": "420 g (Pack of 6)",
         "category": "staples",
-        "base": 168,
-        "spread": {"blinkit": 168, "zepto": 165, "instamart": 170, "flipkart_minutes": 149, "bigbasket": 154, "amazon_fresh": 150, "kpn": 168, "first_club": 165}
+        "spread": {"blinkit": 80, "kpn": 77}
     },
     "bread": {
-        "unit": "400 g",
+        "unit": "400 g (Britannia Milk)",
         "category": "staples",
-        "base": 45,
-        "spread": {"blinkit": 45, "zepto": 45, "instamart": 48, "flipkart_minutes": 42, "bigbasket": 44, "amazon_fresh": 44, "kpn": 42, "first_club": 40}
+        "spread": {"blinkit": 60, "instamart": 60}
     },
     "apple": {
-        "unit": "1 kg (Royal Gala)",
+        "unit": "2 pcs (Royal Gala, about 300 g)",
         "category": "produce",
-        "base": 180,
-        "spread": {"blinkit": 195, "zepto": 190, "instamart": 199, "flipkart_minutes": 175, "bigbasket": 170, "amazon_fresh": 178, "kpn": 155, "first_club": 165}
+        "spread": {"blinkit": 112, "instamart": 111, "kpn": 102}
     },
     "banana": {
-        "unit": "1 kg (Robusta)",
+        "unit": "3 pcs",
         "category": "produce",
-        "base": 45,
-        "spread": {"blinkit": 50, "zepto": 48, "instamart": 52, "flipkart_minutes": 44, "bigbasket": 42, "amazon_fresh": 45, "kpn": 35, "first_club": 38}
+        "spread": {"blinkit": 24, "instamart": 25}
     },
     "coriander": {
-        "unit": "100 g",
+        "unit": "1 bunch",
         "category": "produce",
-        "base": 15,
-        "spread": {"blinkit": 18, "zepto": 16, "instamart": 19, "flipkart_minutes": 14, "bigbasket": 15, "amazon_fresh": 16, "kpn": 10, "first_club": 12}
+        "spread": {"blinkit": 14, "instamart": 15, "kpn": 8}
     },
     "ginger": {
-        "unit": "250 g",
+        "unit": "200 g",
         "category": "produce",
-        "base": 35,
-        "spread": {"blinkit": 40, "zepto": 38, "instamart": 42, "flipkart_minutes": 34, "bigbasket": 35, "amazon_fresh": 36, "kpn": 28, "first_club": 30}
+        "spread": {"blinkit": 28, "instamart": 31, "kpn": 25}
     }
 }
 
@@ -81,7 +71,7 @@ FILLER_WORDS = set((
     "price rate cost best cheap cheapest lowest low today now near right app store "
     "ka ke ki ko kya hai bhav daam kitna kitne "
     "kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit "
-    "pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good "
+    "pack packet pkt bag bottle box boxes tray carton cup jar tub pouch loaf small medium large big fresh loose good "
     "noodle leaves rs x"
 ).split())
 SIZE_WORD = re.compile(r"x?\d+(kg|kgs|g|gm|gms|l|ltr|ml|pc|pcs|x)?")
@@ -101,15 +91,15 @@ def find_baseline(query):
 
 # PIN Code Directory with City & Store Serviceability
 PINCODE_REGIONS = {
-    "560": {"city": "Bengaluru", "locality": "Koramangala / HSR / Indiranagar", "state": "Karnataka", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"]},
-    "110": {"city": "New Delhi", "locality": "Connaught Place / South Delhi", "state": "Delhi-NCR", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"]}, # KPN not in Delhi
-    "122": {"city": "Gurugram", "locality": "Cyber City / DLF", "state": "Haryana", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"]},
-    "201": {"city": "Noida", "locality": "Sector 18 / Expressway", "state": "Uttar Pradesh", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"]},
-    "400": {"city": "Mumbai", "locality": "Bandra / South Mumbai", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"]}, # KPN not in Mumbai
-    "600": {"city": "Chennai", "locality": "T. Nagar / Adyar", "state": "Tamil Nadu", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn"]}, # First Club out of stock
-    "500": {"city": "Hyderabad", "locality": "Hitec City / Madhapur", "state": "Telangana", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"]}, # KPN & First Club out of stock
-    "641": {"city": "Coimbatore", "locality": "Town Hall / Gandhipuram", "state": "Tamil Nadu", "active_stores": ["bigbasket", "amazon_fresh", "kpn", "instamart"]}, # Blinkit, Zepto, FK Minutes unserviceable
-    "411": {"city": "Pune", "locality": "Kothrud / Viman Nagar", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"]}
+    "560": {"city": "Bengaluru", "locality": "Koramangala / HSR / Indiranagar", "state": "Karnataka", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"]},
+    "110": {"city": "New Delhi", "locality": "Connaught Place / South Delhi", "state": "Delhi-NCR", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}, # KPN not in Delhi
+    "122": {"city": "Gurugram", "locality": "Cyber City / DLF", "state": "Haryana", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]},
+    "201": {"city": "Noida", "locality": "Sector 18 / Expressway", "state": "Uttar Pradesh", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]},
+    "400": {"city": "Mumbai", "locality": "Bandra / South Mumbai", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}, # KPN not in Mumbai
+    "600": {"city": "Chennai", "locality": "T. Nagar / Adyar", "state": "Tamil Nadu", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"]},
+    "500": {"city": "Hyderabad", "locality": "Hitec City / Madhapur", "state": "Telangana", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}, # KPN out of stock
+    "641": {"city": "Coimbatore", "locality": "Town Hall / Gandhipuram", "state": "Tamil Nadu", "active_stores": ["bigbasket", "amazon_fresh", "kpn", "instamart", "flipkart_minutes", "country_delight"]}, # Blinkit, Zepto unserviceable
+    "411": {"city": "Pune", "locality": "Kothrud / Viman Nagar", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}
 }
 
 def resolve_pincode_location(pincode_str):
@@ -142,6 +132,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.handle_price_estimate(parsed_path.query)
             return
         super().do_GET()
+
+    # Answers both GET and HEAD. Everything else in this folder, such as .git, stays private
+    def send_head(self):
+        path = os.path.relpath(self.translate_path(self.path), DIRECTORY)
+        is_page = path in (os.curdir, 'index.html')
+        is_image = path.startswith('images' + os.sep) and os.path.isfile(os.path.join(DIRECTORY, path))
+        if not (is_page or is_image):
+            self.send_error(404)
+            return None
+        return super().send_head()
 
     def handle_price_estimate(self, query_string):
         params = urllib.parse.parse_qs(query_string)
@@ -178,31 +178,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 "bigbasket": int(base * 0.97),
                 "amazon_fresh": int(base * 0.96) if category == 'staples' else int(base * 1.02),
                 "kpn": int(base * 0.85) if category == 'produce' else int(base * 1.02),
-                "first_club": int(base * 0.88) if category == 'dairy' else int(base * 0.95),
+                "country_delight": int(base * 0.88) if category == 'dairy' else int(base * 0.95),
             }
 
         # Check stock status per store based on PIN code serviceability
         stock_status = {}
         in_stock_prices = {}
 
-        all_stores = ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"]
+        all_stores = ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"]
         for s_id in all_stores:
-            if s_id in loc["serviceable_stores"]:
-                stock_status[s_id] = "in_stock"
-                in_stock_prices[s_id] = base_prices.get(s_id, 50)
-            else:
+            if s_id not in loc["serviceable_stores"]:
                 stock_status[s_id] = "out_of_stock"
+            elif s_id not in base_prices:
+                stock_status[s_id] = "no_checked_price"
+            else:
+                stock_status[s_id] = "in_stock"
+                in_stock_prices[s_id] = base_prices[s_id]
 
         encoded_q = urllib.parse.quote(query)
         links = {
             "blinkit": f"https://blinkit.com/s/?q={encoded_q}",
-            "zepto": f"https://www.zepto.com/search?q={encoded_q}",
+            "zepto": f"https://www.zepto.com/search?query={encoded_q}",
             "instamart": f"https://www.swiggy.com/instamart/search?query={encoded_q}",
-            "flipkart_minutes": f"https://www.flipkart.com/search?q={encoded_q}",
+            "flipkart_minutes": "https://www.flipkart.com/flipkart-minutes-store",  # Its search opens the ordinary marketplace
             "bigbasket": f"https://www.bigbasket.com/ps/?q={encoded_q}",
-            "amazon_fresh": f"https://www.amazon.in/s?k={encoded_q}&i=nowstore",
-            "kpn": f"https://kpnfarmfresh.com/search?q={encoded_q}",
-            "first_club": f"https://www.countrydelight.in/products/search?q={encoded_q}"
+            "amazon_fresh": "https://www.amazon.in/alm/storefront?almBrandId=ctnow",  # Its search finds nothing for signed-out visitors
+            "kpn": f"https://www.kpnfresh.com/search?q={encoded_q}",
+            "country_delight": "https://countrydelight.in/products"  # Its search has no address of its own
         }
 
         response_payload = {
