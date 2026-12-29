@@ -211,8 +211,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             "flipkart_minutes": f"https://www.flipkart.com/search?q={encoded_q}",
             "bigbasket": f"https://www.bigbasket.com/ps/?q={encoded_q}",
             "amazon_fresh": f"https://www.amazon.in/s?k={encoded_q}&i=nowstore",
-            "kpn": f"https://kpnfarmfresh.com/search?q={encoded_q}",
-            "first_club": f"https://www.countrydelight.in/products/search?q={encoded_q}"
+            "kpn": f"https://www.kpnfresh.com/search?q={encoded_q}",
+            "first_club": "https://countrydelight.in/products"  # Its search has no address of its own
         }
 
         response_payload = {

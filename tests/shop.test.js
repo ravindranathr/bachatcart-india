@@ -146,3 +146,11 @@ test('no milk pouch is listed above the price printed on it', () => {
     assert.equal(highest, printed, id);
   }
 });
+
+test('KPN and First Club links open pages that exist', () => {
+  const app = loadApp();
+  const link = id => app.run(`generateStoreSearchUrl('${id}', 'red onion')`);
+  assert.equal(link('kpn'), 'https://www.kpnfresh.com/search?q=red%20onion');
+  assert.equal(link('first_club'), 'https://countrydelight.in/products');
+  assert.equal(app.run('STORES.kpn.homeUrl'), 'https://www.kpnfresh.com');
+});

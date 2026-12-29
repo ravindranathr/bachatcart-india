@@ -61,7 +61,7 @@ npm test
 2. **Search and comparison**:
    - Typing filters the products, by English or common Hindi names (*"aloo"* finds potatoes).
    - A product outside the catalog gets an estimate, or a placeholder that is labelled as one.
-   - "Compare stores" lists one product's price at every store, with a link to that store's own search.
+   - "Compare stores" lists one product's price at every store, with a link to that store's own search. First Club's link opens its product list, as its search has no address of its own.
 
 3. **Voice search**:
    - Press the microphone and ask, for example *"How much is 1kg onion?"*. The answer is shown and read aloud.

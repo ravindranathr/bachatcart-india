@@ -475,7 +475,7 @@
         deliveryFee: 35, freeDeliveryAbove: 499, handlingFee: 0, bagFee: 0, deliveryTime: 'Same day', active: true
       },
       kpn: {
-        id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://kpnfarmfresh.com',
+        id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://www.kpnfresh.com',
         deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 0, bagFee: 4, deliveryTime: '30 to 45 min', active: true
       },
       first_club: {
@@ -1436,8 +1436,8 @@
         case 'flipkart_minutes': return `https://www.flipkart.com/search?q=${q}`;
         case 'bigbasket': return `https://www.bigbasket.com/ps/?q=${q}`;
         case 'amazon_fresh': return `https://www.amazon.in/s?k=${q}&i=nowstore`;
-        case 'kpn': return `https://kpnfarmfresh.com/search?q=${q}`;
-        case 'first_club': return `https://www.countrydelight.in/products/search?q=${q}`;
+        case 'kpn': return `https://www.kpnfresh.com/search?q=${q}`;
+        case 'first_club': return 'https://countrydelight.in/products'; // Its search has no address of its own
         default: return `https://www.google.com/search?q=${q}+grocery`;
       }
     }
