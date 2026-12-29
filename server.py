@@ -71,7 +71,7 @@ FILLER_WORDS = set((
     "price rate cost best cheap cheapest lowest low today now near right app store "
     "ka ke ki ko kya hai bhav daam kitna kitne "
     "kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit "
-    "pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good "
+    "pack packet pkt bag bottle box boxes tray carton cup jar tub pouch loaf small medium large big fresh loose good "
     "noodle leaves rs x"
 ).split())
 SIZE_WORD = re.compile(r"x?\d+(kg|kgs|g|gm|gms|l|ltr|ml|pc|pcs|x)?")

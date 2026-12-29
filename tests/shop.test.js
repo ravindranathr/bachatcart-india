@@ -35,6 +35,9 @@ test('typing filters the products, by any name they go by', () => {
   assert.deepEqual(names('milk'), ['nandini_milk_1l', 'amul_milk_500ml', 'cd_cow_milk_450ml']);
   assert.deepEqual(names('oni'), ['onion_1kg']);
   assert.deepEqual(names('aloo'), ['potato_1kg']);
+  assert.deepEqual(names('pyaaz'), ['onion_1kg']);
+  assert.deepEqual(names('aashirwad'), ['aashirvaad_atta_5kg']);
+  assert.deepEqual(names('chaas'), []);  // buttermilk, not the start of chakki or chawal
   assert.deepEqual(names('coconut oil'), []);
   assert.equal(names('1 kg').length, app.run('CATALOG.length'));
 });

@@ -79,6 +79,7 @@ Stores show their real fees only at checkout, and change them by place, time and
 4. **Paste a list**:
    - Paste a shopping list from WhatsApp or your notes.
    - Matches each line to a catalog item and converts the quantity to packs (*"10kg rice"* is two 5 kg packs).
+   - Understands common spellings (*"pyaaz"*, *"aalu"*, *"aashirvad"*) and tray sizes (*"1 tray (30)"* eggs is three packs of 12).
    - Lists any lines it could not match.
 
 5. **PIN code and store choice**:

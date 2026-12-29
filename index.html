@@ -506,7 +506,7 @@
         unit: '1 kg',
         category: 'produce',
         image: 'images/products/tomato.webp',
-        keywords: ['tomato', 'tomatoes', 'tamatar', 'desi tomato', 'hybrid tomato'],
+        keywords: ['tomato', 'tomatoes', 'tamatar', 'tamater', 'desi tomato', 'hybrid tomato'],
         prices: {
           blinkit: 26,
           instamart: 28,
@@ -532,7 +532,7 @@
         unit: '1 L',
         category: 'dairy',
         image: 'images/products/nandini.webp',
-        keywords: ['nandini', 'milk', 'toned milk', 'doodh', 'nandini milk'],
+        keywords: ['nandini', 'milk', 'toned milk', 'doodh', 'nandini milk', 'nandini blue'],
         prices: {
           blinkit: 54,
           instamart: 54
@@ -544,7 +544,7 @@
         unit: '500 ml',
         category: 'dairy',
         image: 'images/products/amul.webp',
-        keywords: ['amul', 'taaza', 'amul taaza', 'amul milk'],
+        keywords: ['amul', 'taaza', 'amul taaza', 'amul milk', 'amul doodh'],
         prices: {
           blinkit: 30,
           instamart: 30
@@ -620,7 +620,7 @@
         unit: '1 pc',
         category: 'produce',
         image: 'images/products/coconut.webp',
-        keywords: ['coconut', 'tender coconut', 'nariyal', 'elaneer'],
+        keywords: ['coconut', 'tender coconut', 'nariyal', 'nariyal pani', 'elaneer'],
         prices: {
           blinkit: 58,
           zepto: 58,
@@ -650,7 +650,7 @@
       'price rate cost best cheap cheapest lowest low today now near right app store ' +
       'ka ke ki ko kya hai bhav daam kitna kitne ' +
       'kg kgs g gm gms gram l ltr litre liter ml pc pcs piece no nos dozen half unit ' +
-      'pack packet pkt bag bottle box tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
+      'pack packet pkt bag bottle box boxes tray carton cup jar tub pouch loaf small medium large big fresh loose good ' +
       'noodle leaves rs x'
     ).split(' '));
 
@@ -665,20 +665,29 @@
         .filter(word => !FILLER_WORDS.has(word));
     }
 
+    // One spelling for a word that people write many ways: "pyaaz", "piyaz" and "pyaj" are all "pyaz"
+    function spellingKey(word) {
+      return word
+        .replace(/w/g, 'v').replace(/j/g, 'z').replace(/th/g, 't')
+        .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/iy/g, 'y')
+        .replace(/(.)\1/g, '$1');
+    }
+
     // Finds the catalog item a query names. Every product word must belong to the item, so
     // "amul butter" is not Amul milk and "coconut oil" is neither coconut nor sunflower oil.
     function findCatalogMatch(query, { allowPartial = false } = {}) {
-      const words = productWords(query);
+      const typedWords = productWords(query);
+      const words = typedWords.map(spellingKey);
       if (words.length === 0) return null;
 
       let bestMatch = null;
       let highestScore = 0;
       CATALOG.forEach(item => {
-        const itemWords = new Set(productWords([item.name, ...item.keywords].join(' ')));
+        const itemWords = new Set(productWords([item.name, ...item.keywords].join(' ')).map(spellingKey));
         if (!words.every(word => itemWords.has(word))) return;
 
         const score = item.keywords.reduce((sum, keyword) => {
-          const keywordWords = productWords(keyword);
+          const keywordWords = productWords(keyword).map(spellingKey);
           const isNamed = keywordWords.length > 0 && keywordWords.every(word => words.includes(word));
           return isNamed ? sum + keyword.length : sum;
         }, 0);
@@ -690,7 +699,7 @@
       if (bestMatch || !allowPartial) return bestMatch;
 
       // As-you-type: "oni" is on its way to "onion"
-      const typed = words.join(' ');
+      const typed = typedWords.join(' ');
       if (typed.length < 3) return null;
       return CATALOG.find(item =>
         [item.name, ...item.keywords].some(text => productWords(text).join(' ').startsWith(typed))
@@ -1297,7 +1306,16 @@
         .replace(/\bx\s*(?=\d)/g, ' ').replace(/(\d)\s*x\b/g, '$1 ');  // "x2", "2 x"
 
       const packs = cleaned.match(/(\d+)\s*(packs?|packets?|pkts?|trays?|bags?|bottles?|cartons?|box|boxes)\b/);
-      if (packs) return Math.max(1, parseInt(packs[1], 10));
+      const pack = parseSize(item.unit);
+      if (packs) {
+        const packCount = Math.max(1, parseInt(packs[1], 10));
+        if (!pack || pack.kind !== 'pieces') return packCount;
+        // "1 tray (30)" says how many pieces are in each one
+        const rest = cleaned.replace(packs[0], ' ');
+        const size = parseSize(rest);
+        const pieces = size && size.kind === 'pieces' ? size.amount : Number((rest.match(/\d+/) || [pack.amount])[0]);
+        return Math.max(1, Math.ceil(packCount * pieces / pack.amount));
+      }
 
       const written = parseSize(cleaned);
       const counts = cleaned.replace(SIZE_PATTERN, ' ').split(/[^\w.]+/)
@@ -1306,7 +1324,6 @@
         .filter(n => n > 0 && n <= 100);  // larger bare numbers are not plausible counts
       const count = counts.reduce((product, n) => product * n, 1);
 
-      const pack = parseSize(item.unit);
       let packCount = count;
       if (pack && written && written.kind === pack.kind) {
         packCount = count * written.amount / pack.amount;
@@ -1466,7 +1483,8 @@
       const typed = productWords(text);
       return CATALOG.filter(item => {
         const itemWords = productWords([item.name, ...item.keywords].join(' '));
-        return typed.every(word => itemWords.some(itemWord => itemWord.startsWith(word)));
+        return typed.every(word => itemWords.some(itemWord =>
+          itemWord.startsWith(word) || spellingKey(itemWord) === spellingKey(word)));
       });
     }
 
