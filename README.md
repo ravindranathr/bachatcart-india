@@ -1,9 +1,11 @@
 # BachatCart India 🇮🇳
 ### Quick-Commerce & Hyperlocal Grocery Price Arbitrage Engine
 
-BachatCart India is an Indian quick-commerce price arbitrage application that compares estimated grocery basket prices across 8 major delivery platforms, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and can be searched by voice.
+BachatCart India is an Indian quick-commerce price arbitrage application that compares estimated grocery basket prices across Blinkit, Zepto, Swiggy Instamart and KPN Farm Fresh, calculates combinatorial 2-store split savings (*Bachat Jugaad*), models platform surcharges (delivery waivers, handling fees, bag fees), and can be searched by voice.
 
-> **Prices are estimates.** They are hand-entered baselines, not quotes from the stores. Products without a baseline show placeholder figures and are labelled as such.
+> **Prices are estimates.** They were read from the stores' websites on 29 December 2026 and typed in by hand, so they go out of date. Products without a checked price show placeholder figures and are labelled as such.
+>
+> **Four more stores are listed but not compared:** Flipkart Minutes, BigBasket, Amazon Fresh and Country Delight. Nobody has checked their prices, so they are never called the cheapest.
 
 ---
 
@@ -39,16 +41,23 @@ npm test
 
 ## ⚡ Modeled Platforms & Fee Mechanics
 
-| Platform | Delivery Fee | Free Delivery Threshold | Handling Fee | Bag Fee |
-| :--- | :--- | :--- | :--- | :--- |
-| **Blinkit** | ₹25 | Free over ₹249 | ₹16 | ₹5 |
-| **Zepto** | ₹30 | Free over ₹249 | ₹10 | ₹5 |
-| **Swiggy Instamart** | ₹25 | Free over ₹299 | ₹6 | ₹9 |
-| **Flipkart Minutes** | ₹20 | Free over ₹199 | ₹7 | ₹5 |
-| **BigBasket / BB Now** | ₹30 | Free over ₹450 | ₹0 | ₹6 |
-| **Amazon Now / Fresh** | ₹35 | Free over ₹499 | ₹0 | ₹0 |
-| **KPN Farm Fresh** *(Kovai Pazhamudir Nilayam)* | ₹25 | Free over ₹299 | ₹0 | ₹4 |
-| **Country Delight** | ₹20 | Free over ₹199 | ₹0 | ₹0 |
+| Platform | Delivery Fee | Free Delivery Threshold | Handling Fee | Bag Fee | Compared |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Blinkit** | ₹35 | Free from ₹199 | ₹13 | ₹5 | Yes |
+| **Zepto** | ₹30 | Free from ₹199 | ₹13 | ₹5 | Yes |
+| **Swiggy Instamart** | ₹36 | Free from ₹199 | ₹14 | ₹9 | Yes |
+| **KPN Farm Fresh** *(Kovai Pazhamudir Nilayam)* | ₹25 | Free from ₹299, minimum order ₹199 | ₹0 | ₹4 | Yes |
+| **Flipkart Minutes** | ₹20 | Free from ₹99 | ₹7 | ₹5 | No |
+| **BigBasket / BB Now** | ₹30 | Free from ₹199 | ₹0 | ₹6 | No |
+| **Amazon Now / Fresh** | ₹35 | Free from ₹149 | ₹0 | ₹0 | No |
+| **Country Delight** | ₹20 | Free from ₹199 | ₹0 | ₹0 | No |
+
+Stores show their real fees only at checkout, and change them by place, time and basket. What these are based on:
+
+- **Free delivery:** the [Rozmo](https://rozmo.in/delivery-charges/) and [Quick Commerce Apps](https://quickcommerceapps.com/delivery-charges) fee trackers. Rozmo gives ₹149 for Instamart, and is the only source for BigBasket and Amazon.
+- **Handling at Blinkit, Zepto and Instamart, and delivery at Blinkit and Instamart:** press reports of 23 December 2026 ([PTC News](https://www.ptcnews.tv/nation/blinkit-zepto-swiggy-handling-charges-hike-4433127), [Lapaas Voice](https://lapaasvoice.com/indias-quick-commerce-price-war-cools-as-delivery-fees-rise)).
+- **KPN's minimum order:** its [own FAQ](https://www.kpnfresh.com/faq).
+- **Not checked:** every bag fee, KPN's and Country Delight's delivery fees, and the other fees of stores that are not compared.
 
 ---
 
@@ -61,7 +70,7 @@ npm test
 2. **Search and comparison**:
    - Typing filters the products, by English or common Hindi names (*"aloo"* finds potatoes).
    - A product outside the catalog gets an estimate, or a placeholder that is labelled as one.
-   - "Compare stores" lists one product's price at every store, with a link to that store's own search. Country Delight's link opens its product list, as its search has no address of its own.
+   - "Compare stores" lists one product's price at each store that has a checked one, and links to every store. Flipkart Minutes, Amazon Fresh and Country Delight links open the store itself, as they have no product search that works without signing in.
 
 3. **Voice search**:
    - Press the microphone and ask, for example *"How much is 1kg onion?"*. The answer is shown and read aloud.
@@ -80,26 +89,25 @@ npm test
 
 ## 🏷️ Where the Prices Come From
 
-No store publishes a price feed, so prices are entered by hand. Last checked on 29 December 2026.
+No store publishes a price feed, so prices are entered by hand. Each one was read from the store's own search,
+without signing in, on 29 December 2026:
 
-| Product | Based on | Date |
+| Store | Location | Products in the catalog of 12 |
 | :--- | :--- | :--- |
-| Onion, tomato, potato | All-India average retail price: ₹41.79, ₹32.35 and ₹22.40 a kg ([Department of Consumer Affairs](https://fcainfoweb.nic.in/)) | 28 Dec 2026 |
-| Nandini Homogenised Toned Milk, 1 L | ₹56 a litre from 1 November ([BigHaat](https://www.bighaat.com/kisan-vedika/blogs/karnataka-nandini-milk-price-hike-2026-farmers)) | 9 Dec 2026 |
-| Amul Taaza, 500 ml | ₹62 a litre from 12 November ([Swadha Agri](https://swadhaagri.com/blog/amul-milk-price)) | 3 Dec 2026 |
-| Country Delight Cow Milk, 450 ml | ₹46 online ([Swadha Agri](https://swadhaagri.com/blog/milk-price-in-india)) | Nov 2026 |
-| Aashirvaad Superior MP Atta, 5 kg | ₹313 on Blinkit, Bengaluru ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
-| Fortune sunflower oil, 1 L | Half of ₹361 for the 1.74 kg pack on Blinkit, Bengaluru ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
-| Tata Salt, 1 kg | ₹31 on Blinkit ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
-| Amul butter, 500 g | Printed price of ₹325 ([The Swipe Up](https://www.theswipeup.com/2026/11/amul-increases-cost-of-butter-and-ghee.html)) | Nov 2026 |
+| Blinkit | Bengaluru 560034 | All 12 |
+| Swiggy Instamart | The Bengaluru store it shows before you set an address | All 12 |
+| KPN Farm Fresh | Mylapore, Chennai, as changing city needs a login | Onion, tomato, potato, atta, eggs, salt |
+| Zepto | HSR Layout, Bengaluru | Sunflower oil, eggs, tender coconut, salt |
 
-- **Differences between stores are assumed.** Only the level of each price comes from a source. How much
-  cheaper or dearer each store is has not been checked, so "cheapest store" is a guide, not a fact.
-- **Eggs** were within 5% of the published average, so they were left as they are.
-- **Rice and tender coconut** had no dated price to go by, and the other products outside the catalog were not updated.
+- **A missing price is not a guess.** A store has no price for a product when it did not show the same pack, or when
+  it asked for a login first, as Zepto did. That store is then left out for any basket containing the product.
+- **The same prices are used in every city.** They were not checked outside the places above.
+- **Same pack, not always the same brand.** Eggs are each store's plain white eggs. Tomatoes are two 500 g packs of the
+  local variety, called "Country" at KPN and "Indian" at Instamart.
 
 To update prices, change `CATALOG` and `CLIENT_MARKET_HEURISTICS` in `index.html` and `MARKET_HEURISTICS` in
-`server.py`, then the date on the page and in this table. The tests fail if the two baseline lists differ.
+`server.py`, then the date on the page and in this section. The tests fail if the two baseline lists differ.
+A store joins the comparison by itself once `CATALOG` has a price for it.
 
 ---
 
