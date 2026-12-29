@@ -98,7 +98,7 @@ PINCODE_REGIONS = {
     "400": {"city": "Mumbai", "locality": "Bandra / South Mumbai", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}, # KPN not in Mumbai
     "600": {"city": "Chennai", "locality": "T. Nagar / Adyar", "state": "Tamil Nadu", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"]},
     "500": {"city": "Hyderabad", "locality": "Hitec City / Madhapur", "state": "Telangana", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}, # KPN out of stock
-    "641": {"city": "Coimbatore", "locality": "Town Hall / Gandhipuram", "state": "Tamil Nadu", "active_stores": ["bigbasket", "amazon_fresh", "kpn", "instamart", "country_delight"]}, # Blinkit, Zepto, FK Minutes unserviceable
+    "641": {"city": "Coimbatore", "locality": "Town Hall / Gandhipuram", "state": "Tamil Nadu", "active_stores": ["bigbasket", "amazon_fresh", "kpn", "instamart", "flipkart_minutes", "country_delight"]}, # Blinkit, Zepto unserviceable
     "411": {"city": "Pune", "locality": "Kothrud / Viman Nagar", "state": "Maharashtra", "active_stores": ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"]}
 }
 

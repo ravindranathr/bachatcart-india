@@ -87,6 +87,9 @@ class PriceApiTest(unittest.TestCase):
         for prefix in server.PINCODE_REGIONS:
             self.assertIn("country_delight", self.get("onion", prefix + "001")["prices"], prefix)
 
+    def test_flipkart_minutes_serves_coimbatore(self):
+        self.assertNotEqual(self.get("butter", "641001")["stock_status"]["flipkart_minutes"], "out_of_stock")
+
     def test_the_page_has_the_same_baseline_prices(self):
         with open(os.path.join(server.DIRECTORY, "index.html"), encoding="utf-8") as page:
             found = re.findall(r'"(\w+)": \{ unit: "([^"]+)".*?spread: \{([^}]*)\}', page.read())

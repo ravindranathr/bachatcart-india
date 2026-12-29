@@ -726,7 +726,7 @@
       "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock in Mumbai
       "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"] },
       "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock
-      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart", "country_delight"] }, // Blinkit, Zepto, FK Minutes unserviceable
+      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart", "flipkart_minutes", "country_delight"] }, // Blinkit, Zepto unserviceable
       "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }
     };
 
@@ -763,8 +763,8 @@
         if (storeId === 'kpn' && (currentPincode.startsWith('110') || currentPincode.startsWith('400') || currentPincode.startsWith('500') || currentPincode.startsWith('411'))) {
           return false;
         }
-        // Quick commerce not yet servicing Coimbatore 641xxx
-        if (['blinkit', 'zepto', 'flipkart_minutes'].includes(storeId) && currentPincode.startsWith('641')) {
+        // Not yet servicing Coimbatore 641xxx
+        if (['blinkit', 'zepto'].includes(storeId) && currentPincode.startsWith('641')) {
           return false;
         }
       }

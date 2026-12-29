@@ -185,6 +185,14 @@ test('the stores table lists only stores that serve the PIN code', () => {
   assert.match(app.element('pincode-location-badge').textContent, /Coimbatore/);
 });
 
+test('Flipkart Minutes is listed in Coimbatore, in the table and when comparing a product', () => {
+  const app = loadApp();
+  app.run('updatePincodeLocation("641001")');
+  assert.match(app.element('store-rankings-list').innerHTML, /Flipkart Minutes/);
+  app.run("compareStores('onion_1kg')");
+  assert.ok(app.element('voice-store-prices-grid').children.some(row => row.innerHTML.includes('Flipkart Minutes')));
+});
+
 test('Country Delight is listed in every city, with its morning delivery', () => {
   const app = loadApp();
   for (const prefix of app.run('Object.keys(PINCODE_DIRECTORY)')) {
