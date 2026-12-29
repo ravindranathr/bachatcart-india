@@ -78,6 +78,31 @@ npm test
 
 ---
 
+## 🏷️ Where the Prices Come From
+
+No store publishes a price feed, so prices are entered by hand. Last checked on 29 December 2026.
+
+| Product | Based on | Date |
+| :--- | :--- | :--- |
+| Onion, tomato, potato | All-India average retail price: ₹41.79, ₹32.35 and ₹22.40 a kg ([Department of Consumer Affairs](https://fcainfoweb.nic.in/)) | 28 Dec 2026 |
+| Nandini Homogenised Toned Milk, 1 L | ₹56 a litre from 1 November ([BigHaat](https://www.bighaat.com/kisan-vedika/blogs/karnataka-nandini-milk-price-hike-2026-farmers)) | 9 Dec 2026 |
+| Amul Taaza, 500 ml | ₹62 a litre from 12 November ([Swadha Agri](https://swadhaagri.com/blog/amul-milk-price)) | 3 Dec 2026 |
+| Country Delight Cow Milk, 450 ml | ₹46 online ([Swadha Agri](https://swadhaagri.com/blog/milk-price-in-india)) | Nov 2026 |
+| Aashirvaad Superior MP Atta, 5 kg | ₹313 on Blinkit, Bengaluru ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
+| Fortune sunflower oil, 1 L | Half of ₹361 for the 1.74 kg pack on Blinkit, Bengaluru ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
+| Tata Salt, 1 kg | ₹31 on Blinkit ([Dark Store Index](https://darkstoreindex.com/quick-commerce-price-same-pack-different-city)) | 28 Nov 2026 |
+| Amul butter, 500 g | Printed price of ₹325 ([The Swipe Up](https://www.theswipeup.com/2026/11/amul-increases-cost-of-butter-and-ghee.html)) | Nov 2026 |
+
+- **Differences between stores are assumed.** Only the level of each price comes from a source. How much
+  cheaper or dearer each store is has not been checked, so "cheapest store" is a guide, not a fact.
+- **Eggs** were within 5% of the published average, so they were left as they are.
+- **Rice and tender coconut** had no dated price to go by, and the other products outside the catalog were not updated.
+
+To update prices, change `CATALOG` and `CLIENT_MARKET_HEURISTICS` in `index.html` and `MARKET_HEURISTICS` in
+`server.py`, then the date on the page and in this table. The tests fail if the two baseline lists differ.
+
+---
+
 ## 📁 Project Structure
 ```
 bachatcart-india/
