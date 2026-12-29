@@ -6,11 +6,12 @@ const total = split => split && split.combinedTotal;
 
 test('the split counts free-delivery thresholds, not just the lowest item prices', () => {
   const app = loadApp();
-  app.run(`basket = [
-    ['onion_1kg', 1], ['potato_1kg', 2], ['tata_salt_1kg', 1], ['fortune_oil_1l', 2],
-    ['india_gate_rice_5kg', 2], ['nandini_milk_1l', 1], ['cd_cow_milk_1l', 1],
-  ].map(([itemId, qty]) => ({ itemId, qty }))`);
-  assert.equal(total(app.run('computeSmartSplitArbitrage()')), 1281);
+  // Item by item, only the first is cheaper at KPN: 290 + 25 delivery + 4 bag, and 215 at First Club, is 534.
+  // Paying 2 more for the second item at KPN earns free delivery there: 302 + 4, and 205, is 511.
+  app.run(`for (const id of Object.keys(STORES)) STORES[id].active = id === 'kpn' || id === 'first_club';
+    [[290, 320], [12, 10], [250, 205]].forEach(([kpn, first_club], i) => { CATALOG[i].prices = { kpn, first_club }; });
+    basket = CATALOG.slice(0, 3).map(c => ({ itemId: c.id, qty: 1 }))`);
+  assert.equal(total(app.run('computeSmartSplitArbitrage()')), 511);
 });
 
 test('the split is the cheapest of every possible split, over 200 baskets', () => {

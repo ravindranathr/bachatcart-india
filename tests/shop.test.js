@@ -32,7 +32,7 @@ test('every element the script looks up exists in the page', () => {
 test('typing filters the products, by any name they go by', () => {
   const app = loadApp();
   const names = text => app.run(`searchMatches(${JSON.stringify(text)}).map(c => c.id)`);
-  assert.deepEqual(names('milk'), ['nandini_milk_1l', 'amul_milk_500ml', 'cd_cow_milk_1l']);
+  assert.deepEqual(names('milk'), ['nandini_milk_1l', 'amul_milk_500ml', 'cd_cow_milk_450ml']);
   assert.deepEqual(names('oni'), ['onion_1kg']);
   assert.deepEqual(names('aloo'), ['potato_1kg']);
   assert.deepEqual(names('coconut oil'), []);
@@ -56,9 +56,9 @@ test('a typed product that is not in the catalog gets a card, labelled as a plac
 test('a product card shows the cheapest store and the most it can save', () => {
   const cards = redraw(loadApp(), 'renderApp()')('catalog-cards-grid');
   const onion = cards.find(card => card.includes('Nashik Red Onions'));
-  assert.match(onion, /₹29/);
+  assert.match(onion, /₹35/);
   assert.match(onion, /at KPN Farm Fresh/);
-  assert.match(onion, /Save up to ₹10/);
+  assert.match(onion, /Save up to ₹12/);
   assert.match(onion, /Compare 8 stores/);
 });
 
@@ -67,14 +67,14 @@ test('the basket shows the cheapest single store, then the split when asked', ()
   const one = redraw(app, 'renderApp()')('basket-items-list');
   assert.equal(one.length, 1);
   assert.match(one[0], /First Club/);
-  assert.equal(app.element('basket-total-cost').textContent, '₹480');
-  assert.equal(app.element('plan-two-total').textContent, '₹476');
+  assert.equal(app.element('basket-total-cost').textContent, '₹557');
+  assert.equal(app.element('plan-two-total').textContent, '₹550');
 
   const two = redraw(app, 'chooseTwoStores(true)')('basket-items-list');
   assert.equal(two.length, 2);
   assert.match(two[0], /Flipkart Minutes[\s\S]*Aashirvaad/);
   assert.match(two[1], /First Club[\s\S]*Nashik/);
-  assert.equal(app.element('basket-total-cost').textContent, '₹476');
+  assert.equal(app.element('basket-total-cost').textContent, '₹550');
 });
 
 test('two stores are not offered when they cost more', () => {
@@ -95,7 +95,7 @@ test('a basket no single store can fill is split over two', () => {
 test('unticking a store leaves it out of the prices and the basket', () => {
   const app = loadApp();
   const cards = redraw(app, 'toggleStore("kpn")')('catalog-cards-grid');
-  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹32[\s\S]*at First Club[\s\S]*Compare 7 stores/);
+  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹38[\s\S]*at First Club[\s\S]*Compare 7 stores/);
   assert.match(app.element('store-rankings-list').innerHTML, /Not compared/);
   app.run('toggleStore("kpn")');
   assert.doesNotMatch(app.element('store-rankings-list').innerHTML, /Not compared/);
@@ -122,7 +122,7 @@ test('an empty basket says what to do next', () => {
 test('delivery that is not free says how much more would make it free', () => {
   const app = loadApp();
   const rows = redraw(app, 'basket = [{ itemId: "onion_1kg", qty: 1 }]; renderApp()')('basket-items-list');
-  assert.match(rows[0], /First Club[\s\S]*Add ₹167 more for free delivery/);
+  assert.match(rows[0], /First Club[\s\S]*Add ₹161 more for free delivery/);
 });
 
 test('the stores table lists only stores that serve the PIN code', () => {
@@ -132,4 +132,17 @@ test('the stores table lists only stores that serve the PIN code', () => {
   assert.match(table, /KPN Farm Fresh/);
   assert.doesNotMatch(table, /Blinkit|Zepto|First Club/);
   assert.match(app.element('pincode-location-badge').textContent, /Coimbatore/);
+});
+
+test('the page says when its prices were last checked', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /Prices are estimates, last checked in December 2026\./);
+});
+
+test('no milk pouch is listed above the price printed on it', () => {
+  const app = loadApp();
+  for (const [id, printed] of [['nandini_milk_1l', 56], ['amul_milk_500ml', 31]]) {
+    const highest = app.run(`Math.max(...Object.values(CATALOG.find(c => c.id === '${id}').prices))`);
+    assert.equal(highest, printed, id);
+  }
 });

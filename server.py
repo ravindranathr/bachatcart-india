@@ -14,8 +14,8 @@ MARKET_HEURISTICS = {
     "butter": {
         "unit": "500 g",
         "category": "dairy",
-        "base": 275,
-        "spread": {"blinkit": 280, "zepto": 282, "instamart": 280, "flipkart_minutes": 268, "bigbasket": 272, "amazon_fresh": 270, "kpn": 275, "first_club": 265}
+        "base": 317,
+        "spread": {"blinkit": 323, "zepto": 325, "instamart": 323, "flipkart_minutes": 309, "bigbasket": 313, "amazon_fresh": 311, "kpn": 317, "first_club": 305}
     },
     "paneer": {
         "unit": "200 g",

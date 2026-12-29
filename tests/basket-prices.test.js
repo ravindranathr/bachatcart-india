@@ -24,7 +24,7 @@ test('searching for a catalog item leaves its price and the basket total alone',
   const before = app.run('({ onion: CATALOG[0].prices, total: computeAllStoreRankings()[0].total })');
   await app.search('How much is 1kg onion?');
   assert.deepEqual(app.run('({ onion: CATALOG[0].prices, total: computeAllStoreRankings()[0].total })'), before);
-  assert.match(app.element('voice-spoken-verdict').textContent, /₹29/);
+  assert.match(app.element('voice-spoken-verdict').textContent, /₹35/);
 });
 
 test('an item searched in one PIN still has a price at every store after moving PIN', async () => {

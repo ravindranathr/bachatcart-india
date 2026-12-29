@@ -23,7 +23,9 @@ for (const [query, wrongProduct] of [
 
 for (const [query, product] of [
   ['How much is 1kg onion?', 'Nashik Red Onions'],
-  ['Cheapest Nandini milk 1L', 'Nandini Toned Milk'],
+  ['Cheapest Nandini milk 1L', 'Nandini Homogenised Toned Milk'],
+  ['Nandini toned milk', 'Nandini Homogenised Toned Milk'],
+  ['Aashirvaad Shudh Chakki Atta', 'Aashirvaad Superior MP Atta'],
   ['Best price for Basmati rice', 'India Gate Feast Rozzana Basmati Rice'],
   ['How much is tender coconut?', 'Pollachi Tender Coconut'],
   ['Eggs 12 pcs price', 'Farm White Eggs'],

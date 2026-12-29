@@ -1,6 +1,7 @@
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -36,7 +37,7 @@ class PriceApiTest(unittest.TestCase):
 
     def test_named_product_gets_its_baseline_price(self):
         for query in ("Amul Butter 500g", "price of butter", "butter"):
-            self.assertEqual(self.get(query)["all_prices"]["blinkit"], 280, query)
+            self.assertEqual(self.get(query)["all_prices"]["blinkit"], 323, query)
         self.assertEqual(self.get("Bananas 1kg")["all_prices"]["blinkit"], 50)
         self.assertEqual(self.get("Maggi Pack of 12")["all_prices"]["blinkit"], 168)
 
@@ -68,6 +69,16 @@ class PriceApiTest(unittest.TestCase):
             return connection.getresponse().status
         finally:
             connection.close()
+
+    def test_the_page_has_the_same_baseline_prices(self):
+        with open(os.path.join(server.DIRECTORY, "index.html"), encoding="utf-8") as page:
+            found = re.findall(r'"(\w+)": \{ unit: "([^"]+)".*?spread: \{([^}]*)\}', page.read())
+        in_page = {
+            name: (unit, {store: int(price) for store, price in re.findall(r"(\w+): (\d+)", prices)})
+            for name, unit, prices in found
+        }
+        in_server = {name: (item["unit"], item["spread"]) for name, item in server.MARKET_HEURISTICS.items()}
+        self.assertEqual(in_page, in_server)
 
     def test_project_files_are_not_served(self):
         for path in (
