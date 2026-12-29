@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 import socket
@@ -59,6 +60,41 @@ class PriceApiTest(unittest.TestCase):
 
     def test_a_page_full_of_photos_can_be_requested_at_once(self):
         self.assertGreaterEqual(self.httpd.request_queue_size, 64)
+
+    def status(self, path, method="GET"):
+        connection = http.client.HTTPConnection(*self.httpd.server_address, timeout=3)
+        try:
+            connection.request(method, path)
+            return connection.getresponse().status
+        finally:
+            connection.close()
+
+    def test_project_files_are_not_served(self):
+        for path in (
+            "/.git/HEAD",
+            "/.git/",
+            "/.github/workflows/deploy.yml",
+            "/server.py",
+            "/package.json",
+            "/README.md",
+            "/tests/test_server.py",
+            "/%2egit/HEAD",
+            "/images/../server.py",
+            "/images/%2e%2e/.git/HEAD",
+        ):
+            for method in ("GET", "HEAD"):
+                with self.subTest(path=path, method=method):
+                    self.assertEqual(self.status(path, method), 404)
+
+    def test_folder_contents_are_not_listed(self):
+        for path in ("/images/", "/images/products/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.status(path), 404)
+
+    def test_the_page_its_photos_and_their_credits_are_served(self):
+        for path in ("/", "/?source=home", "/index.html", "/images/products/onion.webp", "/images/CREDITS.md"):
+            with self.subTest(path=path):
+                self.assertEqual(self.status(path), 200)
 
 
 if __name__ == "__main__":
