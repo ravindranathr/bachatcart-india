@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BachatCart India - Compare grocery prices across 8 stores</title>
-  <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and First Club.">
+  <meta name="description" content="See which store is cheapest for your whole grocery basket, delivery and fees included. Compares estimated prices at Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket, Amazon Fresh, KPN Farm Fresh and Country Delight.">
   <meta name="theme-color" content="#8E1B4B">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M4 7a3 3 0 0 1 3-3h11.5a3 3 0 0 1 2.1.9l9.500 9.500a3 3 0 0 1 0 4.200L18.600 30.100a3 3 0 0 1-4.200 0L4.900 20.600A3 3 0 0 1 4 18.500Z' fill='%238E1B4B'/%3E%3Ccircle cx='10.500' cy='10.500' r='2.400' fill='%23fff'/%3E%3C/svg%3E">
 
@@ -478,9 +478,9 @@
         id: 'kpn', name: 'KPN Farm Fresh', mark: 'K', color: '#10B981', ink: '#1F1A24', homeUrl: 'https://www.kpnfresh.com',
         deliveryFee: 25, freeDeliveryAbove: 299, handlingFee: 0, bagFee: 4, deliveryTime: '30 to 45 min', active: true
       },
-      first_club: {
-        id: 'first_club', name: 'First Club', mark: 'FC', color: '#EF4444', ink: '#1F1A24', homeUrl: 'https://www.countrydelight.in',
-        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 0, deliveryTime: 'Morning or 30 min', active: true
+      country_delight: {
+        id: 'country_delight', name: 'Country Delight', mark: 'CD', color: '#EF4444', ink: '#1F1A24', homeUrl: 'https://countrydelight.in',
+        deliveryFee: 20, freeDeliveryAbove: 199, handlingFee: 0, bagFee: 0, deliveryTime: 'By 7 AM', active: true
       }
     };
 
@@ -501,7 +501,7 @@
           bigbasket: 42,
           amazon_fresh: 44,
           kpn: 35, // Champion produce
-          first_club: 38
+          country_delight: 38
         }
       },
       {
@@ -519,7 +519,7 @@
           bigbasket: 32,
           amazon_fresh: 34,
           kpn: 26, // Farm fresh lowest
-          first_club: 30
+          country_delight: 30
         }
       },
       {
@@ -537,7 +537,7 @@
           bigbasket: 22,
           amazon_fresh: 24,
           kpn: 18,
-          first_club: 20
+          country_delight: 20
         }
       },
       {
@@ -555,7 +555,7 @@
           bigbasket: 56,
           amazon_fresh: 56,
           kpn: 56,
-          first_club: 53 // Dairy club advantage
+          country_delight: 53 // Dairy club advantage
         }
       },
       {
@@ -573,7 +573,7 @@
           bigbasket: 31,
           amazon_fresh: 31,
           kpn: 31,
-          first_club: 30
+          country_delight: 30
         }
       },
       {
@@ -591,7 +591,7 @@
           bigbasket: 45,
           amazon_fresh: 47,
           kpn: 45,
-          first_club: 41 // Direct farm dairy pricing
+          country_delight: 41 // Direct farm dairy pricing
         }
       },
       {
@@ -609,7 +609,7 @@
           bigbasket: 289,
           amazon_fresh: 286,
           kpn: 307,
-          first_club: 301
+          country_delight: 301
         }
       },
       {
@@ -627,7 +627,7 @@
           bigbasket: 410,
           amazon_fresh: 395, // Bulk staple champion
           kpn: 430,
-          first_club: 425
+          country_delight: 425
         }
       },
       {
@@ -645,7 +645,7 @@
           bigbasket: 168,
           amazon_fresh: 166,
           kpn: 176,
-          first_club: 173
+          country_delight: 173
         }
       },
       {
@@ -663,7 +663,7 @@
           bigbasket: 90,
           amazon_fresh: 92,
           kpn: 84,
-          first_club: 82 // Country delight eggs discount
+          country_delight: 82 // Country delight eggs discount
         }
       },
       {
@@ -681,7 +681,7 @@
           bigbasket: 60,
           amazon_fresh: 64,
           kpn: 48, // KPN direct Tamil Nadu pollachi source
-          first_club: 52
+          country_delight: 52
         }
       },
       {
@@ -699,7 +699,7 @@
           bigbasket: 28,
           amazon_fresh: 28,
           kpn: 31,
-          first_club: 30
+          country_delight: 30
         }
       }
     ];
@@ -780,15 +780,15 @@
 
     // PIN Code Directory & City Dark Store Serviceability
     const PINCODE_DIRECTORY = {
-      "560": { city: "Bengaluru", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "first_club"] },
-      "110": { city: "New Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Delhi
-      "122": { city: "Gurugram", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "201": { city: "Noida", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] },
-      "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "first_club"] }, // KPN out of stock in Mumbai
-      "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn"] }, // First Club out of stock
-      "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }, // KPN & First Club out of stock
-      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart"] }, // Blinkit, Zepto, FK Minutes unserviceable
-      "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh"] }
+      "560": { city: "Bengaluru", state: "Karnataka", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"] },
+      "110": { city: "New Delhi", state: "Delhi-NCR", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock in Delhi
+      "122": { city: "Gurugram", state: "Haryana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] },
+      "201": { city: "Noida", state: "Uttar Pradesh", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] },
+      "400": { city: "Mumbai", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock in Mumbai
+      "600": { city: "Chennai", state: "Tamil Nadu", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "kpn", "country_delight"] },
+      "500": { city: "Hyderabad", state: "Telangana", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }, // KPN out of stock
+      "641": { city: "Coimbatore", state: "Tamil Nadu", activeStores: ["bigbasket", "amazon_fresh", "kpn", "instamart", "country_delight"] }, // Blinkit, Zepto, FK Minutes unserviceable
+      "411": { city: "Pune", state: "Maharashtra", activeStores: ["blinkit", "zepto", "instamart", "flipkart_minutes", "bigbasket", "amazon_fresh", "country_delight"] }
     };
 
     let currentPincode = "560034";
@@ -822,10 +822,6 @@
       if (itemId) {
         // KPN Farm Fresh only has dark stores / outlets in Tamil Nadu and Bengaluru
         if (storeId === 'kpn' && (currentPincode.startsWith('110') || currentPincode.startsWith('400') || currentPincode.startsWith('500') || currentPincode.startsWith('411'))) {
-          return false;
-        }
-        // First Club (Country Delight) only delivers in Delhi NCR, Mumbai, Bengaluru
-        if (storeId === 'first_club' && (currentPincode.startsWith('600') || currentPincode.startsWith('641') || currentPincode.startsWith('500'))) {
           return false;
         }
         // Quick commerce not yet servicing Coimbatore 641xxx
@@ -1409,16 +1405,16 @@
 
     // Hand-entered baseline prices, used without the python backend, e.g. on static GitHub Pages
     const CLIENT_MARKET_HEURISTICS = {
-      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 317, spread: { blinkit: 323, zepto: 325, instamart: 323, flipkart_minutes: 309, bigbasket: 313, amazon_fresh: 311, kpn: 317, first_club: 305 } },
-      "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, flipkart_minutes: 88, bigbasket: 89, amazon_fresh: 90, kpn: 86, first_club: 82 } },
-      "curd": { unit: "400 g", category: "dairy", emoji: "🥛", base: 40, spread: { blinkit: 42, zepto: 42, instamart: 42, flipkart_minutes: 38, bigbasket: 40, amazon_fresh: 40, kpn: 39, first_club: 36 } },
-      "ghee": { unit: "1 L", category: "dairy", emoji: "🫙", base: 650, spread: { blinkit: 670, zepto: 665, instamart: 675, flipkart_minutes: 620, bigbasket: 630, amazon_fresh: 625, kpn: 645, first_club: 599 } },
-      "maggi": { unit: "840 g (Pack of 12)", category: "staples", emoji: "🍜", base: 168, spread: { blinkit: 168, zepto: 165, instamart: 170, flipkart_minutes: 149, bigbasket: 154, amazon_fresh: 150, kpn: 168, first_club: 165 } },
-      "bread": { unit: "400 g", category: "staples", emoji: "🍞", base: 45, spread: { blinkit: 45, zepto: 45, instamart: 48, flipkart_minutes: 42, bigbasket: 44, amazon_fresh: 44, kpn: 42, first_club: 40 } },
-      "apple": { unit: "1 kg (Royal Gala)", category: "produce", emoji: "🍎", base: 180, spread: { blinkit: 195, zepto: 190, instamart: 199, flipkart_minutes: 175, bigbasket: 170, amazon_fresh: 178, kpn: 155, first_club: 165 } },
-      "banana": { unit: "1 kg (Robusta)", category: "produce", emoji: "🍌", base: 45, spread: { blinkit: 50, zepto: 48, instamart: 52, flipkart_minutes: 44, bigbasket: 42, amazon_fresh: 45, kpn: 35, first_club: 38 } },
-      "coriander": { unit: "100 g", category: "produce", emoji: "🌿", base: 15, spread: { blinkit: 18, zepto: 16, instamart: 19, flipkart_minutes: 14, bigbasket: 15, amazon_fresh: 16, kpn: 10, first_club: 12 } },
-      "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, flipkart_minutes: 34, bigbasket: 35, amazon_fresh: 36, kpn: 28, first_club: 30 } }
+      "butter": { unit: "500 g", category: "dairy", emoji: "🧈", base: 317, spread: { blinkit: 323, zepto: 325, instamart: 323, flipkart_minutes: 309, bigbasket: 313, amazon_fresh: 311, kpn: 317, country_delight: 305 } },
+      "paneer": { unit: "200 g", category: "dairy", emoji: "🧀", base: 90, spread: { blinkit: 95, zepto: 94, instamart: 96, flipkart_minutes: 88, bigbasket: 89, amazon_fresh: 90, kpn: 86, country_delight: 82 } },
+      "curd": { unit: "400 g", category: "dairy", emoji: "🥛", base: 40, spread: { blinkit: 42, zepto: 42, instamart: 42, flipkart_minutes: 38, bigbasket: 40, amazon_fresh: 40, kpn: 39, country_delight: 36 } },
+      "ghee": { unit: "1 L", category: "dairy", emoji: "🫙", base: 650, spread: { blinkit: 670, zepto: 665, instamart: 675, flipkart_minutes: 620, bigbasket: 630, amazon_fresh: 625, kpn: 645, country_delight: 599 } },
+      "maggi": { unit: "840 g (Pack of 12)", category: "staples", emoji: "🍜", base: 168, spread: { blinkit: 168, zepto: 165, instamart: 170, flipkart_minutes: 149, bigbasket: 154, amazon_fresh: 150, kpn: 168, country_delight: 165 } },
+      "bread": { unit: "400 g", category: "staples", emoji: "🍞", base: 45, spread: { blinkit: 45, zepto: 45, instamart: 48, flipkart_minutes: 42, bigbasket: 44, amazon_fresh: 44, kpn: 42, country_delight: 40 } },
+      "apple": { unit: "1 kg (Royal Gala)", category: "produce", emoji: "🍎", base: 180, spread: { blinkit: 195, zepto: 190, instamart: 199, flipkart_minutes: 175, bigbasket: 170, amazon_fresh: 178, kpn: 155, country_delight: 165 } },
+      "banana": { unit: "1 kg (Robusta)", category: "produce", emoji: "🍌", base: 45, spread: { blinkit: 50, zepto: 48, instamart: 52, flipkart_minutes: 44, bigbasket: 42, amazon_fresh: 45, kpn: 35, country_delight: 38 } },
+      "coriander": { unit: "100 g", category: "produce", emoji: "🌿", base: 15, spread: { blinkit: 18, zepto: 16, instamart: 19, flipkart_minutes: 14, bigbasket: 15, amazon_fresh: 16, kpn: 10, country_delight: 12 } },
+      "ginger": { unit: "250 g", category: "produce", emoji: "🫚", base: 35, spread: { blinkit: 40, zepto: 38, instamart: 42, flipkart_minutes: 34, bigbasket: 35, amazon_fresh: 36, kpn: 28, country_delight: 30 } }
     };
 
     // The product is the last word: "amul butter" is butter, "butter chicken" is not
@@ -1437,7 +1433,7 @@
         case 'bigbasket': return `https://www.bigbasket.com/ps/?q=${q}`;
         case 'amazon_fresh': return `https://www.amazon.in/s?k=${q}&i=nowstore`;
         case 'kpn': return `https://www.kpnfresh.com/search?q=${q}`;
-        case 'first_club': return 'https://countrydelight.in/products'; // Its search has no address of its own
+        case 'country_delight': return 'https://countrydelight.in/products'; // Its search has no address of its own
         default: return `https://www.google.com/search?q=${q}+grocery`;
       }
     }
@@ -1462,7 +1458,7 @@
         bigbasket: Math.round(base * 0.97),
         amazon_fresh: Math.round(base * (category === 'staples' ? 0.95 : 1.02)),
         kpn: Math.round(base * (category === 'produce' ? 0.85 : 1.04)),
-        first_club: Math.round(base * (category === 'dairy' ? 0.88 : 0.96)),
+        country_delight: Math.round(base * (category === 'dairy' ? 0.88 : 0.96)),
       };
       return { prices, unit: '1 pack', emoji, category, isPlaceholder: true };
     }

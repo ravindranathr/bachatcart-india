@@ -48,7 +48,7 @@ npm test
 | **BigBasket / BB Now** | ₹30 | Free over ₹450 | ₹0 | ₹6 |
 | **Amazon Now / Fresh** | ₹35 | Free over ₹499 | ₹0 | ₹0 |
 | **KPN Farm Fresh** *(Kovai Pazhamudir Nilayam)* | ₹25 | Free over ₹299 | ₹0 | ₹4 |
-| **First Club** *(Country Delight)* | ₹20 | Free over ₹199 | ₹0 | ₹0 |
+| **Country Delight** | ₹20 | Free over ₹199 | ₹0 | ₹0 |
 
 ---
 
@@ -61,7 +61,7 @@ npm test
 2. **Search and comparison**:
    - Typing filters the products, by English or common Hindi names (*"aloo"* finds potatoes).
    - A product outside the catalog gets an estimate, or a placeholder that is labelled as one.
-   - "Compare stores" lists one product's price at every store, with a link to that store's own search. First Club's link opens its product list, as its search has no address of its own.
+   - "Compare stores" lists one product's price at every store, with a link to that store's own search. Country Delight's link opens its product list, as its search has no address of its own.
 
 3. **Voice search**:
    - Press the microphone and ask, for example *"How much is 1kg onion?"*. The answer is shown and read aloud.

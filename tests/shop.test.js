@@ -66,14 +66,14 @@ test('the basket shows the cheapest single store, then the split when asked', ()
   const app = loadApp();
   const one = redraw(app, 'renderApp()')('basket-items-list');
   assert.equal(one.length, 1);
-  assert.match(one[0], /First Club/);
+  assert.match(one[0], /Country Delight/);
   assert.equal(app.element('basket-total-cost').textContent, '₹557');
   assert.equal(app.element('plan-two-total').textContent, '₹550');
 
   const two = redraw(app, 'chooseTwoStores(true)')('basket-items-list');
   assert.equal(two.length, 2);
   assert.match(two[0], /Flipkart Minutes[\s\S]*Aashirvaad/);
-  assert.match(two[1], /First Club[\s\S]*Nashik/);
+  assert.match(two[1], /Country Delight[\s\S]*Nashik/);
   assert.equal(app.element('basket-total-cost').textContent, '₹550');
 });
 
@@ -95,7 +95,7 @@ test('a basket no single store can fill is split over two', () => {
 test('unticking a store leaves it out of the prices and the basket', () => {
   const app = loadApp();
   const cards = redraw(app, 'toggleStore("kpn")')('catalog-cards-grid');
-  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹38[\s\S]*at First Club[\s\S]*Compare 7 stores/);
+  assert.match(cards.find(card => card.includes('Nashik Red Onions')), /₹38[\s\S]*at Country Delight[\s\S]*Compare 7 stores/);
   assert.match(app.element('store-rankings-list').innerHTML, /Not compared/);
   app.run('toggleStore("kpn")');
   assert.doesNotMatch(app.element('store-rankings-list').innerHTML, /Not compared/);
@@ -122,7 +122,7 @@ test('an empty basket says what to do next', () => {
 test('delivery that is not free says how much more would make it free', () => {
   const app = loadApp();
   const rows = redraw(app, 'basket = [{ itemId: "onion_1kg", qty: 1 }]; renderApp()')('basket-items-list');
-  assert.match(rows[0], /First Club[\s\S]*Add ₹161 more for free delivery/);
+  assert.match(rows[0], /Country Delight[\s\S]*Add ₹161 more for free delivery/);
 });
 
 test('the stores table lists only stores that serve the PIN code', () => {
@@ -130,8 +130,17 @@ test('the stores table lists only stores that serve the PIN code', () => {
   app.run('updatePincodeLocation("641001")');
   const table = app.element('store-rankings-list').innerHTML;
   assert.match(table, /KPN Farm Fresh/);
-  assert.doesNotMatch(table, /Blinkit|Zepto|First Club/);
+  assert.doesNotMatch(table, /Blinkit|Zepto/);
   assert.match(app.element('pincode-location-badge').textContent, /Coimbatore/);
+});
+
+test('Country Delight is compared in every listed city, with its morning delivery', () => {
+  const app = loadApp();
+  for (const prefix of app.run('Object.keys(PINCODE_DIRECTORY)')) {
+    app.run(`updatePincodeLocation("${prefix}001")`);
+    assert.equal(app.run('isStoreInStockForPincode("country_delight", "onion_1kg")'), true, prefix);
+  }
+  assert.match(app.element('store-rankings-list').innerHTML, /Country Delight<\/b><small>By 7 AM</);
 });
 
 test('the page says when its prices were last checked', () => {
@@ -147,10 +156,10 @@ test('no milk pouch is listed above the price printed on it', () => {
   }
 });
 
-test('KPN and First Club links open pages that exist', () => {
+test('KPN and Country Delight links open pages that exist', () => {
   const app = loadApp();
   const link = id => app.run(`generateStoreSearchUrl('${id}', 'red onion')`);
   assert.equal(link('kpn'), 'https://www.kpnfresh.com/search?q=red%20onion');
-  assert.equal(link('first_club'), 'https://countrydelight.in/products');
+  assert.equal(link('country_delight'), 'https://countrydelight.in/products');
   assert.equal(app.run('STORES.kpn.homeUrl'), 'https://www.kpnfresh.com');
 });

@@ -4,7 +4,7 @@ const { loadApp } = require('./load-app.js');
 
 const ALL_PRICES = {
   blinkit: 108, zepto: 106, instamart: 110, flipkart_minutes: 98,
-  bigbasket: 97, amazon_fresh: 102, kpn: 85, first_club: 95,
+  bigbasket: 97, amazon_fresh: 102, kpn: 85, country_delight: 95,
 };
 
 // Same shape as server.py: `prices` covers only the stores serving the PIN, `all_prices` covers every store.
@@ -38,15 +38,15 @@ test('an item searched in one PIN still has a price at every store after moving 
 
 test('a store with no price for a basket item is left out of the ranking', () => {
   const app = loadApp();
-  app.run('delete CATALOG[0].prices.first_club; basket = [{ itemId: "onion_1kg", qty: 1 }, { itemId: "tomato_1kg", qty: 1 }]');
+  app.run('delete CATALOG[0].prices.country_delight; basket = [{ itemId: "onion_1kg", qty: 1 }, { itemId: "tomato_1kg", qty: 1 }]');
   const stores = app.run('computeAllStoreRankings().map(r => r.storeId)');
   assert.equal(stores.length, 7);
-  assert.ok(!stores.includes('first_club'));
+  assert.ok(!stores.includes('country_delight'));
 });
 
 test('a split never assigns an item to a store that has no price for it', () => {
   const app = loadApp();
-  app.run('delete CATALOG[0].prices.first_club');
+  app.run('delete CATALOG[0].prices.country_delight');
   const split = app.run('computeSmartSplitArbitrage()');
   for (const item of [...split.itemsA, ...split.itemsB]) assert.equal(typeof item.unitPrice, 'number', item.itemId);
 });

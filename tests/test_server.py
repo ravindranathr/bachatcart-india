@@ -70,10 +70,14 @@ class PriceApiTest(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_kpn_and_first_club_links_open_pages_that_exist(self):
+    def test_kpn_and_country_delight_links_open_pages_that_exist(self):
         links = self.get("red onion")["links"]
         self.assertEqual(links["kpn"], "https://www.kpnfresh.com/search?q=red%20onion")
-        self.assertEqual(links["first_club"], "https://countrydelight.in/products")
+        self.assertEqual(links["country_delight"], "https://countrydelight.in/products")
+
+    def test_country_delight_is_offered_in_every_listed_city(self):
+        for prefix in server.PINCODE_REGIONS:
+            self.assertIn("country_delight", self.get("onion", prefix + "001")["prices"], prefix)
 
     def test_the_page_has_the_same_baseline_prices(self):
         with open(os.path.join(server.DIRECTORY, "index.html"), encoding="utf-8") as page:
